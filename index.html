@@ -77,12 +77,12 @@ nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)
 <style>body[data-ferme]>:not(dialog){visibility:hidden}#acc form{display:block;border:0;padding:0;margin-top:14px}#acc label{display:block;font-weight:600;margin-bottom:8px}#acc-code{font-size:28px;letter-spacing:.4em;text-align:center}</style>
 <dialog id="reg"><h2>Réglages</h2>
 <h3 style="font-size:16px;margin:18px 0 0">Google Sheets</h3><p>Relié : chaque opération validée est écrite dans votre tableau.</p>
-<p class="mut">Le même lien privé sert à Marco et à Carlos, chacun avec son code. Il contient aussi la clé de l'IA : ne le donnez à personne d'autre.</p><div class="act"><button class="p" id="gs-copie">Copier le lien privé</button><button id="gs-fin">Ne plus relier</button></div>
+<p class="mut">Pour un autre appareil : ouvrez cette page et tapez le mot de passe de l'application.</p><div class="act"><button id="gs-fin">Ne plus relier</button></div>
 <section><h2>Assistant</h2><p><label for="cle">Clé API Mistral</label></p><input type="password" id="cle" autocomplete="off" placeholder="Collez votre clé">
 <p class="mut">Elle reste dans ce navigateur et n'est envoyée qu'à Mistral. Ne l'écrivez jamais dans le code sur GitHub. Vider le champ l'efface.</p><button id="cle-ok">Enregistrer la clé</button></section>
-<p id="reg-m" role="status"></p><p class="mut">Version du 24/12/2026 à 17:19</p><button id="fer">Fermer</button></dialog>
+<p id="reg-m" role="status"></p><p class="mut">Version du 24/12/2026 à 21:41</p><button id="fer">Fermer</button></dialog>
 <dialog id="acc" aria-labelledby="acc-h"><h2 id="acc-h" style="font-size:28px"></h2>
-<form id="acc-l"><label for="acc-lien">Collez le lien privé reçu</label><input type="password" id="acc-lien" autocomplete="off"><div class="act"><button class="p">Continuer</button></div></form>
+<form id="acc-l"><label for="acc-lien">Mot de passe de l'application</label><input type="password" id="acc-lien" autocomplete="off"><div class="act"><button class="p">Continuer</button></div></form>
 <div id="acc-c"><button data-n="Marco" data-i="moi">Marco</button><button data-n="Carlos" data-i="frere">Carlos</button></div>
 <form id="acc-p"><label for="acc-code">Code d'accès à 4 chiffres</label><input type="password" id="acc-code" inputmode="numeric" maxlength="4" autocomplete="off"><div class="act"><button class="p">Entrer</button></div></form>
 <p id="acc-m" role="status"></p><button id="acc-non">Retour</button></dialog>
@@ -90,7 +90,7 @@ nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)
 {
 // Remplace les services de claude.ai : données dans ce navigateur, assistant par l'API Mistral avec la clé saisie dans Réglages.
 const MODELE = 'mistral-medium-latest', D = 'finances-donnees-v1', K = 'finances-cle-mistral', NOMS = ['personnes', 'caisses', 'emprunts', 'ops'], el = i => document.getElementById(i), abonnes = {};
-const G = 'finances-sheets', M = 'finances-moi', CODES = {"Marco": "e2dbdac99c0490442025178b53db8e54ff7e9c110c859e958b182fbb592a440f", "Carlos": "048a5d4a14951ee59c11bc62c0e8629bbd6a603e5cb868514abdb7045aa58303"};
+const G = 'finances-sheets', M = 'finances-moi', CODES = {"Marco": "e2dbdac99c0490442025178b53db8e54ff7e9c110c859e958b182fbb592a440f", "Carlos": "048a5d4a14951ee59c11bc62c0e8629bbd6a603e5cb868514abdb7045aa58303"}, ADRESSE = "https://script.google.com/macros/s/AKfycbwXhOCxblA59kV23Bc_u5Hnv6ERwtuemyNB5Qhi002CQdowZFtZlthxzv7-tmSL5nnJ9w/exec", CLE_IA = {"iv": "VWPuvrQDMngP7PGl", "t": "zCg3ElKtJ7OvF0m3/dKAi5iPYh58yrcxVRzDcsn530eIbfPfjDzUX3kpMyFDrI38+MMVRQXd4PPqIF5sWw=="};
 const lire = () => {
   const d = JSON.parse(localStorage.getItem(D)) ?? { personnes: { moi: { nom: 'Marco', cree: 1 }, frere: { nom: 'Carlos', cree: 2 } }, caisses: {}, emprunts: {}, ops: {} };
   // Les premières versions disaient « Moi » et « Mon frère ».
@@ -137,8 +137,6 @@ const sample = { async json(messages, { signal }) {
 window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : null };
 addEventListener('storage', e => { if (e.key === D) prevenir(); if (e.key === G) location.reload(); });
 const dire = t => { el('reg-m').textContent = t; };
-const copier = async (t, ok) => { try { await navigator.clipboard.writeText(t); dire(ok); } catch { dire('Copie refusée par le navigateur.'); } };
-el('gs-copie').onclick = () => copier(location.origin + location.pathname + '#lien=' + encodeURIComponent(lien()) + (localStorage.getItem(K) ? '&cle=' + encodeURIComponent(localStorage.getItem(K)) : ''), 'Lien copié. Envoyez-le seulement à une personne de confiance.');
 el('gs-fin').onclick = () => { localStorage.removeItem(G); sessionStorage.removeItem('finances-entre'); location.reload(); };
 // Le lien privé porte l'adresse du tableau et, au besoin, la clé Mistral.
 const deplier = t => { const i = t.indexOf('#lien='); if (i < 0) return { l: t }; const q = new URLSearchParams(t.slice(i + 1)); return { l: q.get('lien'), cle: q.get('cle') }; };
@@ -158,8 +156,8 @@ async function relier({ l, cle }, dire) {
   } catch (e) { dire(e.code === 'secret' ? 'Le code secret ne correspond pas : demandez un nouveau lien.' : 'Tableau injoignable. Vérifiez la connexion, puis réessayez.'); }
 }
 el('reg-b').onclick = () => { el('cle').value = localStorage.getItem(K) ?? ''; dire(''); el('reg').showModal(); };
-// L'entrée : lien privé si l'appareil n'est pas relié, puis Marco ou Carlos, puis son code.
-// CODES ne contient que des empreintes mêlées au secret du lien : sans ce lien, le code public ne permet pas de retrouver les 4 chiffres.
+// L'entrée : mot de passe si l'appareil n'est pas relié (vérifié par le script Google, 10 erreurs par jour au plus), puis Marco ou Carlos, puis son code.
+// CODES ne contient que des empreintes mêlées au secret du script : sans ce secret, le code public ne permet pas de retrouver les 4 chiffres.
 // shortcut: barrière dans la page seulement, les données complètes arrivent sur l'appareil ; à déplacer dans script.gs pour une vraie séparation.
 let invite = null, choix = null, essais = 0;
 const LIEN = /^https:\/\/script\.google\.com\/[^#\s]+\/exec#[\w-]{30,}$/, info = t => { el('acc-m').textContent = t; };
@@ -167,7 +165,7 @@ const dedans = () => !!sessionStorage.getItem('finances-entre') && !!lien();
 const empreinte = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const entrer = () => {
   const relie = !!(invite || lien());
-  el('acc-h').textContent = !relie ? 'Relier cet appareil' : choix ? `Bonjour ${choix.n}` : 'Qui êtes-vous ?';
+  el('acc-h').textContent = !relie ? 'Mes finances' : choix ? `Bonjour ${choix.n}` : 'Qui êtes-vous ?';
   el('acc-l').hidden = relie; el('acc-c').hidden = !relie || !!choix; el('acc-p').hidden = !relie || !choix; el('acc-non').hidden = !(choix || dedans());
   info(''); el('acc-code').value = ''; el('reg').close(); if (!el('acc').open) el('acc').showModal();
   (!relie ? el('acc-lien') : choix ? el('acc-code') : el('acc-c').firstElementChild).focus();
@@ -175,7 +173,20 @@ const entrer = () => {
 const INCOMPLET = 'Ce lien est incomplet. Copiez-le en entier, puis réessayez.';
 const recevoir = t => { const x = deplier(t.match(/https:\S+/)?.[0] ?? ''); if (!LIEN.test(x.l ?? '')) return false; invite = x; choix = null; entrer(); return true; };
 const lienPrive = () => { if (!location.hash.startsWith('#lien=')) return; const u = location.href; history.replaceState(null, '', location.pathname); if (!recevoir(u)) { entrer(); info(INCOMPLET); } };
-el('acc-l').onsubmit = e => { e.preventDefault(); if (recevoir(el('acc-lien').value)) el('acc-lien').value = ''; else info(INCOMPLET); };
+// La clé de l'IA est chiffrée dans la page (AES-256) avec le secret que seul le script connaît.
+async function cleIA(secret) {
+  const o = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret + ':ia')), 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o(CLE_IA.iv) }, k, o(CLE_IA.t)));
+}
+el('acc-l').onsubmit = async e => {
+  e.preventDefault(); const b = el('acc-l').querySelector('button'), code = el('acc-lien').value.trim(); if (!code || b.disabled) return; b.disabled = true; info('Vérification…');
+  try {
+    const j = await (await fetch(ADRESSE, { method: 'POST', body: JSON.stringify({ code }) })).json();
+    el('acc-lien').value = '';
+    if (!j.secret) return info(j.erreur === 'mdp' ? 'Mot de passe incorrect. Réessayez.' : j.erreur === 'bloque' ? 'Trop d\'erreurs aujourd\'hui. Réessayez demain.' : 'Le tableau ne répond pas. Réessayez dans un instant.');
+    invite = { l: ADRESSE + '#' + j.secret, cle: localStorage.getItem(K) ? null : await cleIA(j.secret) }; choix = null; entrer();
+  } catch { info('Tableau injoignable. Vérifiez la connexion, puis réessayez.'); } finally { b.disabled = false; }
+};
 el('acc-c').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { choix = { n: b.dataset.n, i: b.dataset.i }; entrer(); } };
 el('acc-p').onsubmit = async e => {
   e.preventDefault(); const b = el('acc-p').querySelector('button'); if (b.disabled) return; b.disabled = true;
