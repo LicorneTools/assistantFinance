@@ -74,25 +74,23 @@ nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)
 <div class="act" id="gs-a"><a id="gs-l" target="_blank" rel="noopener" style="color:var(--co);align-self:center">Ouvrir le tableau</a><button id="gs-m">Mettre à jour maintenant</button></div></section></section>
 </main>
 <nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Tableau de bord</button></nav>
+<style>body[data-ferme]>:not(dialog){visibility:hidden}#acc form{display:block;border:0;padding:0;margin-top:14px}#acc label{display:block;font-weight:600;margin-bottom:8px}#acc-code{font-size:28px;letter-spacing:.4em;text-align:center}</style>
 <dialog id="reg"><h2>Réglages</h2>
-<h3 style="font-size:16px;margin:18px 0 0">Google Sheets</h3><section style="border:0;margin:0;padding:0"><p id="gs-etat"></p>
-<div id="gs-non"><p><label for="gs-lien">Collez votre lien privé</label></p><input type="password" id="gs-lien" autocomplete="off"><div class="act"><button class="p" id="gs-ok">Relier</button></div>
-<details><summary>Relier un nouveau tableau</summary><ol><li>Créez un tableau vide sur <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>.</li>
-<li>Ouvrez Extensions &gt; Apps Script, effacez tout, puis collez le script : <button id="gs-script">Copier le script</button></li>
-<li>Cliquez sur Déployer &gt; Nouveau déploiement, type « Application Web ». Exécuter en tant que : Moi. Accès : Tout le monde.</li>
-<li>Autorisez, puis copiez l'adresse qui finit par /exec et collez-la ci-dessus.</li></ol></details></div>
-<div id="gs-oui"><p class="mut">Le même lien sert à Marco et à Carlos. La personne qui l'ouvre voit et modifie toutes les finances, et utilise la même clé IA.</p><div class="act"><button class="p" id="gs-copie">Copier le lien privé</button><button id="gs-fin">Ne plus relier</button></div></div></section>
+<h3 style="font-size:16px;margin:18px 0 0">Google Sheets</h3><p>Relié : chaque opération validée est écrite dans votre tableau.</p>
+<p class="mut">Le même lien privé sert à Marco et à Carlos, chacun avec son code. Il contient aussi la clé de l'IA : ne le donnez à personne d'autre.</p><div class="act"><button class="p" id="gs-copie">Copier le lien privé</button><button id="gs-fin">Ne plus relier</button></div>
 <section><h2>Assistant</h2><p><label for="cle">Clé API Mistral</label></p><input type="password" id="cle" autocomplete="off" placeholder="Collez votre clé">
 <p class="mut">Elle reste dans ce navigateur et n'est envoyée qu'à Mistral. Ne l'écrivez jamais dans le code sur GitHub. Vider le champ l'efface.</p><button id="cle-ok">Enregistrer la clé</button></section>
-<section><h2>Sauvegarde</h2><p class="mut">Une copie complète, à garder en lieu sûr. Sans Google Sheets, vos données sont seulement dans ce navigateur.</p>
-<div class="act"><button id="exp">Exporter</button><button id="imp">Importer</button></div><input type="file" id="fic" accept=".json,application/json" hidden></section>
-<p id="reg-m" role="status"></p><p class="mut">Version du 24/12/2026 à 17:05</p><button id="fer">Fermer</button></dialog>
-<dialog id="acc" aria-labelledby="acc-h"><h2 id="acc-h" style="font-size:28px">Qui êtes-vous ?</h2><p id="acc-t"></p><div id="acc-c"><button data-n="Marco" data-i="moi">Marco</button><button data-n="Carlos" data-i="frere">Carlos</button></div><p id="acc-m" role="status"></p><button id="acc-non">Annuler</button></dialog>
+<p id="reg-m" role="status"></p><p class="mut">Version du 24/12/2026 à 17:19</p><button id="fer">Fermer</button></dialog>
+<dialog id="acc" aria-labelledby="acc-h"><h2 id="acc-h" style="font-size:28px"></h2>
+<form id="acc-l"><label for="acc-lien">Collez le lien privé reçu</label><input type="password" id="acc-lien" autocomplete="off"><div class="act"><button class="p">Continuer</button></div></form>
+<div id="acc-c"><button data-n="Marco" data-i="moi">Marco</button><button data-n="Carlos" data-i="frere">Carlos</button></div>
+<form id="acc-p"><label for="acc-code">Code d'accès à 4 chiffres</label><input type="password" id="acc-code" inputmode="numeric" maxlength="4" autocomplete="off"><div class="act"><button class="p">Entrer</button></div></form>
+<p id="acc-m" role="status"></p><button id="acc-non">Retour</button></dialog>
 <script>
 {
 // Remplace les services de claude.ai : données dans ce navigateur, assistant par l'API Mistral avec la clé saisie dans Réglages.
 const MODELE = 'mistral-medium-latest', D = 'finances-donnees-v1', K = 'finances-cle-mistral', NOMS = ['personnes', 'caisses', 'emprunts', 'ops'], el = i => document.getElementById(i), abonnes = {};
-const G = 'finances-sheets', M = 'finances-moi', GS = 'finances-sheets-secret', SCRIPT = "// Script de la page « Mes finances ». Ne partagez pas le code secret ci-dessous.\nconst SECRET = '__SECRET__';\nconst LISIBLES = ['Opérations', 'Caisses', 'Emprunts', 'Résumé'];\nfunction doPost(e) {\n  const rep = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n  const q = JSON.parse(e.postData.contents);\n  if (q.secret !== SECRET) return rep({ erreur: 'secret' });\n  const verrou = LockService.getScriptLock();\n  if (!verrou.tryLock(20000)) return rep({ erreur: 'occupe' });\n  try {\n    const f = SpreadsheetApp.getActiveSpreadsheet(), P = PropertiesService.getScriptProperties();\n    let rev = Number(P.getProperty('rev') || 0), s = f.getSheetByName('_donnees');\n    if (!s) { s = f.insertSheet('_donnees'); s.hideSheet(); }\n    if (q.donnees) {\n      if (q.rev !== rev) return rep({ erreur: 'conflit' });\n      const l = [];\n      for (const c in q.donnees) for (const id in q.donnees[c]) l.push([c, id, JSON.stringify(q.donnees[c][id])]);\n      // Le numéro change avant l'écriture : une écriture interrompue ne peut pas passer pour l'ancienne version.\n      P.setProperty('rev', String(++rev));\n      remplir(s, l, 3);\n      for (const n of LISIBLES) if (q.onglets[n]) { const o = f.getSheetByName(n) || f.insertSheet(n); remplir(o, q.onglets[n], q.onglets[n][0].length); o.setFrozenRows(1); }\n      SpreadsheetApp.flush();\n    }\n    const donnees = { personnes: {}, caisses: {}, emprunts: {}, ops: {} };\n    if (s.getLastRow()) for (const [c, id, j] of s.getRange(1, 1, s.getLastRow(), 3).getValues()) if (donnees[c]) donnees[c][id] = JSON.parse(j);\n    return rep({ rev, donnees });\n  } finally { verrou.releaseLock(); }\n}\nfunction remplir(s, lignes, larg) {\n  const avant = s.getLastRow();\n  // L'apostrophe force le texte : une description qui commence par « = » ne devient pas une formule.\n  if (lignes.length) s.getRange(1, 1, lignes.length, larg).setValues(lignes.map(l => l.map(v => typeof v === 'string' && v ? \"'\" + v : v)));\n  if (avant > lignes.length) s.getRange(lignes.length + 1, 1, avant - lignes.length, Math.max(larg, s.getLastColumn())).clearContent();\n}\n";
+const G = 'finances-sheets', M = 'finances-moi', CODES = {"Marco": "e2dbdac99c0490442025178b53db8e54ff7e9c110c859e958b182fbb592a440f", "Carlos": "048a5d4a14951ee59c11bc62c0e8629bbd6a603e5cb868514abdb7045aa58303"};
 const lire = () => {
   const d = JSON.parse(localStorage.getItem(D)) ?? { personnes: { moi: { nom: 'Marco', cree: 1 }, frere: { nom: 'Carlos', cree: 2 } }, caisses: {}, emprunts: {}, ops: {} };
   // Les premières versions disaient « Moi » et « Mon frère ».
@@ -139,17 +137,13 @@ const sample = { async json(messages, { signal }) {
 window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : null };
 addEventListener('storage', e => { if (e.key === D) prevenir(); if (e.key === G) location.reload(); });
 const dire = t => { el('reg-m').textContent = t; };
-const afficherLien = () => { const l = !!lien(); el('gs-non').hidden = l; el('gs-oui').hidden = !l; el('gs-etat').textContent = l ? 'Relié : chaque opération validée est écrite dans votre tableau.' : 'Pas encore relié. Une fois relié, vos données s\'écrivent dans le tableau et vous suivent sur vos appareils.'; };
 const copier = async (t, ok) => { try { await navigator.clipboard.writeText(t); dire(ok); } catch { dire('Copie refusée par le navigateur.'); } };
-el('gs-script').onclick = () => { let k = localStorage.getItem(GS); if (!k) localStorage.setItem(GS, k = crypto.randomUUID() + crypto.randomUUID()); copier(SCRIPT.replace('__SECRET__', k), 'Script copié.'); };
 el('gs-copie').onclick = () => copier(location.origin + location.pathname + '#lien=' + encodeURIComponent(lien()) + (localStorage.getItem(K) ? '&cle=' + encodeURIComponent(localStorage.getItem(K)) : ''), 'Lien copié. Envoyez-le seulement à une personne de confiance.');
-el('gs-fin').onclick = () => { localStorage.removeItem(G); rev = null; afficherLien(); prevenir(); dire('Le tableau n\'est plus relié. Une copie des données reste dans ce navigateur.'); };
+el('gs-fin').onclick = () => { localStorage.removeItem(G); sessionStorage.removeItem('finances-entre'); location.reload(); };
 // Le lien privé porte l'adresse du tableau et, au besoin, la clé Mistral.
 const deplier = t => { const i = t.indexOf('#lien='); if (i < 0) return { l: t }; const q = new URLSearchParams(t.slice(i + 1)); return { l: q.get('lien'), cle: q.get('cle') }; };
 const aDesDonnees = d => NOMS.slice(1).some(c => Object.keys(d[c]).length);
 async function relier({ l, cle }, dire) {
-  if (!l.includes('#')) l += '#' + (localStorage.getItem(GS) ?? '');
-  if (!/^https:\/\/script\.google\.com\/[^#\s]+\/exec#[\w-]{30,}$/.test(l)) return dire('Ce lien est incomplet. Copiez-le en entier, puis réessayez.');
   dire('Connexion…');
   try {
     if (l !== lien()) {
@@ -160,47 +154,52 @@ async function relier({ l, cle }, dire) {
       localStorage.setItem(G, l);
     }
     if (cle) localStorage.setItem(K, cle);
-    prevenir(); afficherLien(); dire('Tableau relié.'); return true;
+    prevenir(); dire('Tableau relié.'); return true;
   } catch (e) { dire(e.code === 'secret' ? 'Le code secret ne correspond pas : demandez un nouveau lien.' : 'Tableau injoignable. Vérifiez la connexion, puis réessayez.'); }
 }
-el('gs-ok').onclick = async () => { el('gs-ok').disabled = true; const x = deplier(el('gs-lien').value.trim()); if (await relier({ ...x, cle: x.cle || el('cle').value.trim() }, dire)) { el('gs-lien').value = ''; el('cle').value = localStorage.getItem(K) ?? ''; } el('gs-ok').disabled = false; };
-el('reg-b').onclick = () => { afficherLien(); el('cle').value = localStorage.getItem(K) ?? ''; dire(''); el('reg').showModal(); };
-// L'entrée : une personne choisie, et l'appareil relié si l'adresse contient le lien privé.
-// La partie après # n'est jamais envoyée à GitHub. Un clic reste demandé, pour qu'un lien piégé ne détourne pas les données.
-let invite = null;
-const nomMoi = () => { const p = lire().personnes; return (p[localStorage.getItem(M) || 'moi'] ?? {}).nom ?? 'Choisir'; };
-const entrer = libre => {
-  el('acc-t').textContent = invite ? 'Votre choix relie aussi cet appareil au tableau partagé. Continuez seulement si ce lien vient de quelqu\'un que vous connaissez.' : lien() ? 'Quand vous écrivez « je », ce sera cette personne.' : 'Cet appareil n\'est pas encore relié au tableau partagé. Ouvrez d\'abord le lien privé, sinon vos données restent seulement ici.';
-  el('acc-m').textContent = ''; el('acc-non').hidden = !(invite || libre); el('reg').close(); if (!el('acc').open) el('acc').showModal();
+el('reg-b').onclick = () => { el('cle').value = localStorage.getItem(K) ?? ''; dire(''); el('reg').showModal(); };
+// L'entrée : lien privé si l'appareil n'est pas relié, puis Marco ou Carlos, puis son code.
+// CODES ne contient que des empreintes mêlées au secret du lien : sans ce lien, le code public ne permet pas de retrouver les 4 chiffres.
+// shortcut: barrière dans la page seulement, les données complètes arrivent sur l'appareil ; à déplacer dans script.gs pour une vraie séparation.
+let invite = null, choix = null, essais = 0;
+const LIEN = /^https:\/\/script\.google\.com\/[^#\s]+\/exec#[\w-]{30,}$/, info = t => { el('acc-m').textContent = t; };
+const dedans = () => !!sessionStorage.getItem('finances-entre') && !!lien();
+const empreinte = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const entrer = () => {
+  const relie = !!(invite || lien());
+  el('acc-h').textContent = !relie ? 'Relier cet appareil' : choix ? `Bonjour ${choix.n}` : 'Qui êtes-vous ?';
+  el('acc-l').hidden = relie; el('acc-c').hidden = !relie || !!choix; el('acc-p').hidden = !relie || !choix; el('acc-non').hidden = !(choix || dedans());
+  info(''); el('acc-code').value = ''; el('reg').close(); if (!el('acc').open) el('acc').showModal();
+  (!relie ? el('acc-lien') : choix ? el('acc-code') : el('acc-c').firstElementChild).focus();
 };
-const lienPrive = () => { if (!location.hash.startsWith('#lien=')) return; invite = deplier(location.hash); history.replaceState(null, '', location.pathname); entrer(); };
-el('acc-c').onclick = async e => {
-  const b = e.target.closest('[data-n]'); if (!b) return;
-  const bs = [...el('acc-c').children]; bs.forEach(x => { x.disabled = true; });
-  if (!invite || await relier(invite, t => { el('acc-m').textContent = t; })) {
-    invite = null; const p = Object.entries(lire().personnes), id = (p.find(([, x]) => x.nom.trim().toLowerCase() === b.dataset.n.toLowerCase()) ?? [b.dataset.i])[0], avant = localStorage.getItem(M) || 'moi';
+const INCOMPLET = 'Ce lien est incomplet. Copiez-le en entier, puis réessayez.';
+const recevoir = t => { const x = deplier(t.match(/https:\S+/)?.[0] ?? ''); if (!LIEN.test(x.l ?? '')) return false; invite = x; choix = null; entrer(); return true; };
+const lienPrive = () => { if (!location.hash.startsWith('#lien=')) return; const u = location.href; history.replaceState(null, '', location.pathname); if (!recevoir(u)) { entrer(); info(INCOMPLET); } };
+el('acc-l').onsubmit = e => { e.preventDefault(); if (recevoir(el('acc-lien').value)) el('acc-lien').value = ''; else info(INCOMPLET); };
+el('acc-c').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { choix = { n: b.dataset.n, i: b.dataset.i }; entrer(); } };
+el('acc-p').onsubmit = async e => {
+  e.preventDefault(); const b = el('acc-p').querySelector('button'); if (b.disabled) return; b.disabled = true;
+  try {
+    if (await empreinte(`${(invite?.l ?? lien()).split('#')[1]}:${choix.n}:${el('acc-code').value}`) !== CODES[choix.n]) {
+      el('acc-code').value = ''; info('Code incorrect. Réessayez.'); el('acc-code').focus();
+      await new Promise(r => setTimeout(r, 1000 * Math.min(30, Math.max(0, ++essais - 2)))); return;
+    }
+    if (invite && !await relier(invite, info)) return;
+    invite = null; const id = (Object.entries(lire().personnes).find(([, x]) => x.nom.trim().toLowerCase() === choix.n.toLowerCase()) ?? [choix.i])[0], avant = localStorage.getItem(M) || 'moi';
     localStorage.setItem(M, id); sessionStorage.setItem('finances-entre', '1');
     if (id !== avant) return location.reload();
-    el('qui-b').textContent = nomMoi(); el('acc').close();
-  }
-  bs.forEach(x => { x.disabled = false; });
+    essais = 0; choix = null; el('qui-b').textContent = nomMoi(); delete document.body.dataset.ferme; el('acc').close();
+  } finally { b.disabled = false; }
 };
-el('acc-non').onclick = () => { invite = null; if (sessionStorage.getItem('finances-entre')) el('acc').close(); else entrer(); };
+el('acc-code').oninput = () => { if (/^\d{4}$/.test(el('acc-code').value)) el('acc-p').requestSubmit(); };
+const nomMoi = () => lire().personnes[localStorage.getItem(M) || 'moi']?.nom ?? 'Choisir';
+el('acc-non').onclick = () => { if (choix) { choix = null; return entrer(); } invite = null; el('acc').close(); };
 el('acc').oncancel = e => { e.preventDefault(); if (!el('acc-non').hidden) el('acc-non').click(); };
-el('qui-b').onclick = () => entrer(true); el('qui-b').textContent = nomMoi();
-addEventListener('hashchange', lienPrive); lienPrive(); if (!invite && !sessionStorage.getItem('finances-entre')) entrer();
+el('qui-b').onclick = () => { choix = null; entrer(); }; el('qui-b').textContent = nomMoi();
+if (!dedans()) document.body.dataset.ferme = '1';
+addEventListener('hashchange', lienPrive); lienPrive(); if (!invite && !dedans()) entrer();
 el('fer').onclick = () => el('reg').close();
 el('cle-ok').onclick = () => { const v = el('cle').value.trim(); v ? localStorage.setItem(K, v) : localStorage.removeItem(K); dire(v ? 'Clé enregistrée.' : 'Clé effacée.'); };
-el('exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(lire(), null, 1)], { type: 'application/json' })); a.download = `finances-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
-el('imp').onclick = () => el('fic').click();
-el('fic').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try {
-    const x = JSON.parse(await f.text()); if (!NOMS.every(c => x?.[c] && typeof x[c] === 'object' && !Array.isArray(x[c]))) throw 0;
-    if (!confirm('Remplacer toutes les données de ce navigateur par cette sauvegarde ?')) return;
-    await enregistrer(Object.fromEntries(NOMS.map(c => [c, x[c]]))); dire('Sauvegarde importée.');
-  } catch (e) { if (e?.code) return dire('Le tableau Google est injoignable ou a changé. Réessayez l\'import.'); dire('Ce fichier n\'est pas une sauvegarde valide. Rien n\'a changé.'); }
-};
 }
 </script>
 <script>
@@ -222,11 +221,21 @@ const err = m => { throw new Error(m); };
 const vide = v => v === undefined || v === null || v === '';
 
 function soldes(st) {
+  if (st.soldes) return st.soldes;
   const s = {}, add = (c, q, m) => { if (c && q) s[c + '|' + q] = (s[c + '|' + q] || 0) + m; };
   for (const c of st.caisses) for (const p of c.parts) add(c.id, p.qui, p.montant);
   for (const e of st.emprunts) { add(e.versCaisse, e.emprunteur, e.montant); add(e.deCaisse, e.preteurId, -e.montant); }
   for (const o of st.ops) { add(o.deCaisse, o.deQui, -o.montant); add(o.versCaisse, o.versQui, o.montant); }
   return s;
+}
+// Ce que voit Marco ou Carlos : les parts de caisse de l'autre et ses opérations qui ne le concernent pas sont retirées.
+// Les soldes viennent des données complètes, sinon ceux des sociétés seraient faux.
+function masquer(st, moi) {
+  const id = (nom, i) => (parNom(st.personnes, nom) ?? parId(st.personnes, i))?.id, m = id('Marco', 'moi'), c = id('Carlos', 'frere'), cache = moi === m ? c : moi === c ? m : null;
+  if (!cache) return st;
+  const ok = l => !l.includes(cache) || l.includes(moi), emprunts = st.emprunts.filter(e => ok([e.emprunteur, e.preteurId]));
+  return { ...st, cache, emprunts, soldes: Object.fromEntries(Object.entries(soldes(st)).filter(([k]) => !k.endsWith('|' + cache))), caisses: st.caisses.map(x => ({ ...x, parts: x.parts.filter(p => p.qui !== cache) })),
+    ops: st.ops.filter(o => o.emprunt ? emprunts.some(e => e.id === o.emprunt) : ok([o.pour, o.deQui, o.versQui])) };
 }
 const rembourse = (st, id) => st.ops.filter(o => o.type === 'Remboursement' && o.emprunt === id).reduce((a, o) => a + o.montant, 0);
 const reste = (st, e) => e.montant - rembourse(st, e.id);
@@ -380,7 +389,7 @@ function plan(depart, actions, newId, auj, maintenant = 0) {
   const s0 = soldes(depart), s1 = soldes(st), mouvements = [];
   for (const k of new Set([...Object.keys(s0), ...Object.keys(s1)])) if ((s0[k] || 0) !== (s1[k] || 0)) {
     const [c, q] = k.split('|'), l = st.caisses.concat(depart.caisses), nom = `${nomDe(l, c)} · ${nomDe(st.personnes.concat(depart.personnes), q)}`;
-    mouvements.push({ nom, avant: s0[k] || 0, apres: s1[k] || 0 });
+    mouvements.push({ nom, qui: q, avant: s0[k] || 0, apres: s1[k] || 0 });
     if ((s1[k] || 0) < 0) alertes.push(`« ${nom} » passerait en négatif.`);
   }
   return { ecritures, lignes, mouvements, alertes, apres: st };
@@ -391,7 +400,7 @@ const moisDe = (m, n) => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(
 function bilan(st, mois, q) {
   const tous = st.ops.filter(o => o.date.startsWith(mois)), ops = tous.filter(o => !q || (o.pour ? o.pour === q : [o.deQui, o.versQui].includes(q))), parCat = t => Object.entries(ops.filter(o => o.type === t).reduce((g, o) => { const k = o.categorie ?? 'Sans catégorie'; g[k] = (g[k] || 0) + o.montant; return g; }, {})).map(([nom, montant]) => ({ nom, montant })).sort((a, b) => b.montant - a.montant), somme = l => l.reduce((a, o) => a + o.montant, 0), s = soldes(st), D = dettes(st), sd = (k, id) => somme(D.filter(d => d[k] === id));
   return {
-    qui: st.personnes.map(p => ({ id: p.id, nom: p.nom, revenus: somme(tous.filter(o => o.type === 'Revenu' && o.pour === p.id)), depenses: somme(tous.filter(o => o.type === 'Dépense' && o.pour === p.id)),
+    qui: st.personnes.filter(p => p.id !== st.cache).map(p => ({ id: p.id, nom: p.nom, revenus: somme(tous.filter(o => o.type === 'Revenu' && o.pour === p.id)), depenses: somme(tous.filter(o => o.type === 'Dépense' && o.pour === p.id)),
       caisse: Object.entries(s).filter(([k]) => k.endsWith('|' + p.id)).reduce((a, [, v]) => a + v, 0), doit: st.emprunts.filter(e => e.emprunteur === p.id).reduce((a, e) => a + reste(st, e), sd('debiteur', p.id)), du: st.emprunts.filter(e => e.preteurId === p.id).reduce((a, e) => a + reste(st, e), sd('creancier', p.id)) })),
     revenus: somme(ops.filter(o => o.type === 'Revenu')), depenses: somme(ops.filter(o => o.type === 'Dépense')), disponible: Object.entries(s).filter(([k]) => !q || k.endsWith('|' + q)).reduce((a, [, v]) => a + v, 0), dettes: st.emprunts.filter(e => !q || e.emprunteur === q).reduce((a, e) => a + reste(st, e), q ? sd('debiteur', q) : somme(D)),
     transferts: Object.values(ops.filter(o => o.type === 'Transfert' && o.deQui !== o.versQui).reduce((r, o) => { const k = o.deQui + '|' + o.versQui; (r[k] ??= { de: nomDe(st.personnes, o.deQui), vers: nomDe(st.personnes, o.versQui), montant: 0 }).montant += o.montant; return r; }, {})),
@@ -411,7 +420,7 @@ function rapport(st, q) {
 
 function contexte(st, auj, moi) {
   const s = soldes(st), b = bilan(st, auj.slice(0, 7)), P = id => nomDe(st.personnes, id);
-  return [`Aujourd'hui : ${new Date(auj + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' })} ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${(parId(st.personnes, moi) ?? st.personnes[0])?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`,
+  return [`Aujourd'hui : ${new Date(auj + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' })} ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${(parId(st.personnes, moi) ?? st.personnes[0])?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`, ...(st.cache ? [`Privé : les soldes et opérations de ${P(st.cache)} te sont cachés. Si on te les demande, dis qu'ils sont privés.`] : []),
     `Caisses (solde actuel par propriétaire) :\n${st.caisses.map(c => `- ${c.nom} : ` + st.personnes.filter(p => c.parts.some(x => x.qui === p.id) || s[c.id + '|' + p.id]).map(p => `${p.nom} ${fmt(s[c.id + '|' + p.id] || 0)}`).join(', ')).join('\n') || 'aucune'}`,
     `Emprunts :\n${st.emprunts.map(e => `- id=${e.id} « ${e.nom} » : ${P(e.emprunteur)} doit à ${nomPreteur(st, e)}, montant ${fmt(e.montant)}, reste ${fmt(reste(st, e))}, échéance ${e.echeance ?? 'aucune'}`).join('\n') || 'aucun'}`,
     `Dettes entre propriétaires :\n${dettes(st).map(d => `- ${P(d.debiteur)} doit ${fmt(d.montant)} à ${P(d.creancier)}`).join('\n') || 'aucune'}`,
@@ -441,7 +450,7 @@ function requetesSheets(tabs, existants) {
   }
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { dettes, categoriesDe, actionsFormulaire, categories, onglets, requetesSheets, plan, soldes, bilan, rapport, reste, contexte, moisDe, fmt, norm };
+if (typeof module !== 'undefined') module.exports = { masquer, dettes, categoriesDe, actionsFormulaire, categories, onglets, requetesSheets, plan, soldes, bilan, rapport, reste, contexte, moisDe, fmt, norm };
 </script>
 <script>
 {
@@ -459,6 +468,7 @@ let db = null, sample = null, sampleVu = Promise.resolve(), occupe = null, mois 
 const COUL = ['#e0487f', '#3f86f2', '#f0ae1c', '#1fa487', '#8b7a96'], coul = id => COUL[Math.min(4, Math.max(0, st.personnes.findIndex(p => p.id === id)))];
 try { const s = JSON.parse(localStorage.getItem(cleFil) || '{}'); fil = Array.isArray(s.fil) ? s.fil : []; $('txt').value = s.brouillon || ''; } catch {}
 const garder = () => { fil = fil.slice(-40); try { localStorage.setItem(cleFil, JSON.stringify({ fil, brouillon: $('txt').value })); } catch {} };
+const visible = () => masquer(st, moi());
 const pret = () => charge.size === COLS.length;
 
 const REGLES = `Tu es l'assistant financier privé d'une personne à Madagascar. Quatre propriétaires (personnes ou sociétés) gagnent et dépensent, et se partagent des caisses (Mvola, espèces, banque…). Dans chaque caisse, chacun garde son propre argent. La personne te raconte les mouvements. Tu proposes des enregistrements ; la page les montre et n'enregistre qu'après sa validation par bouton. Ne dis donc jamais que c'est enregistré. Réponds en français simple et court. Montants en ariary, nombres entiers (« 2 millions » = 2000000, « 50k » = 50000). N'utilise pas de Markdown.
@@ -517,7 +527,7 @@ function lireFormulaire(f) {
 // L'IA emploie parfois l'ancienne forme « action » : on la range aussi dans un formulaire.
 const enFormulaire = a => a?.action === 'ajouter_operation' && ['depense', 'revenu'].includes(norm(a.type)) ? { ...a, qui: a.de_qui ?? a.vers_qui ?? a.pour, caisse: a.de_caisse ?? a.vers_caisse, beneficiaire: a.pour, raison: a.description } : null;
 function options(x, k) {
-  if (k === 'caisse') { const s = soldes(st), p = st.personnes.find(p => norm(p.nom) === norm(x.qui)); return st.caisses.map(c => [c.nom, p ? `${c.nom} (${fmt(s[c.id + '|' + p.id] || 0)})` : c.nom]); }
+  if (k === 'caisse') { const v = visible(), s = soldes(v), p = st.personnes.find(p => norm(p.nom) === norm(x.qui)); return st.caisses.map(c => [c.nom, p && p.id !== v.cache ? `${c.nom} (${fmt(s[c.id + '|' + p.id] || 0)})` : c.nom]); }
   if (k !== 'categorie') return st.personnes.map(p => [p.nom, p.nom]);
   const l = categoriesDe(st, x.type), c = x.categorie && !x.neuf.categorie && trouverCat(st, x.categorie); return [...new Set(c ? [...l, c] : l)].map(n => [n, n]);
 }
@@ -571,14 +581,14 @@ async function demander(texte) {
     if (!pret()) throw { code: 'donnees' };
     await sampleVu;
     if (!sample) throw { code: 'not_granted' };
-    const base = [{ role: 'user', content: REGLES + '\n\nDONNÉES ACTUELLES\n' + contexte(st, jour(), moi()) }, ...historique()];
+    const base = [{ role: 'user', content: REGLES + '\n\nDONNÉES ACTUELLES\n' + contexte(visible(), jour(), moi()) }, ...historique()];
     const opts = { cache: false, signal: occupe.signal };
     const lire = r => {
       const m = { role: 'assistant', texte: String(r?.message ?? '').trim() || 'Voici ce que je propose.' };
       const recu = Array.isArray(r?.actions) ? r.actions : [], actions = recu.filter(a => !enFormulaire(a)), forms = [...(Array.isArray(r?.formulaires) ? r.formulaires.filter(f => f && typeof f === 'object') : []), ...recu.map(enFormulaire).filter(Boolean)].slice(0, 20);
       if (forms.length) { m.forms = forms.map(lireFormulaire); m.remplace = r.remplace === true; if (!r?.message) m.texte = 'Vérifiez le formulaire, puis validez.'; }
       if (actions.length) { m.actions = actions; m.plan = plan(st, actions, () => crypto.randomUUID(), jour(), Date.now()); delete m.plan.apres; m.statut = 'attente'; }
-      if (r?.rapport) { m.question = r.rapport; m.rapport = rapport(st, r.rapport); }
+      if (r?.rapport) { m.question = r.rapport; m.rapport = rapport(visible(), r.rapport); }
       return m;
     };
     const r = await sample.json(base, opts);
@@ -613,7 +623,7 @@ async function valider(m) {
 }
 
 function carte(m, i) {
-  const p = m.plan;
+  const cache = visible().cache, p = { ...m.plan, mouvements: m.plan.mouvements.filter(v => !cache || v.qui !== cache) };
   return `<div class="carte">${p.lignes.map(l => `<div class="l"><b>${esc(l.geste)} · ${esc(l.titre)}</b><b class="num">${l.montant != null ? esc(fmt(l.montant)) : ''}</b><small>${esc([l.date && joli(l.date), l.detail].filter(Boolean).join(' · '))}</small>${l.avant ? `<small>Avant : ${esc(l.avant)}</small>` : ''}</div>`).join('')}
   ${p.mouvements.length ? `<p class="mv">Soldes, avant → après</p>${p.mouvements.map(v => `<div class="l"><span>${esc(v.nom)}</span><span class="num ${v.apres < 0 ? 'neg' : ''}">${fmt(v.avant)} → <b>${fmt(v.apres)}</b></span></div>`).join('')}` : ''}
   ${p.alertes.map(a => `<p class="al">Attention : ${esc(a)}</p>`).join('')}${m.echec ? `<p class="al" role="alert">${esc(m.echec)}</p>` : ''}
@@ -653,7 +663,8 @@ const bande = parts => parts.filter(p => p.v > 0).map(p => `<i style="flex:${p.v
 function dessinerChiffres() {
   $('mois').textContent = joliMois(mois); $('suiv').disabled = mois >= jour().slice(0, 7);
   if (!pret()) return;
-  if (!st.personnes.some(p => p.id === qui)) qui = '';
+  const st = visible();
+  if (!st.personnes.some(p => p.id === qui && p.id !== st.cache)) qui = '';
   const b = bilan(st, mois, qui), tous = bilan(st, mois), s = soldes(st), n = v => `<span class="num ${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`, point = id => `<span class="pt" style="background:${coul(id)}"></span>`;
   $('dispo').textContent = fmt(tous.disponible);
   $('filtre').hidden = $('bande').hidden = !st.caisses.length;
@@ -668,7 +679,7 @@ function dessinerChiffres() {
   const P = id => esc(st.personnes.find(p => p.id === id)?.nom), avances = dettes(st).filter(d => !qui || [d.debiteur, d.creancier].includes(qui)), emprunts = st.emprunts.filter(e => !qui || [e.emprunteur, e.preteurId].includes(qui));
   const caisses = st.caisses.map(c => { const l = st.personnes.map(p => ({ id: p.id, nom: p.nom, v: s[c.id + '|' + p.id] || 0, a: c.parts.some(x => x.qui === p.id) })).filter(p => (p.a || p.v) && (!qui || p.id === qui)); return { nom: c.nom, l, t: l.reduce((a, p) => a + p.v, 0) }; }).filter(c => c.l.length);
   $('corps').innerHTML = `<div class="cles"><div>Revenus<p class="gros num">${fmt(b.revenus)}</p></div><div>Dépenses<p class="gros num">${fmt(b.depenses)}</p></div><div>Résultat<p class="gros num ${b.revenus < b.depenses ? 'neg' : ''}">${fmt(b.revenus - b.depenses)}</p></div><div>Dettes aujourd'hui<p class="gros num">${fmt(b.dettes)}</p></div></div>
-  <section><h2>Caisses aujourd'hui</h2><div class="cx">${caisses.map(c => `<div><h3><span>${esc(c.nom)}</span>${n(c.t)}</h3><div class="bande" aria-hidden="true">${bande(c.l)}</div>${qui ? '' : c.l.map(p => `<p>${point(p.id)}${esc(p.nom)}${n(p.v)}</p>`).join('')}</div>`).join('') || '<p class="mut">Aucune caisse pour ce propriétaire.</p>'}</div></section>
+  <section><h2>Caisses aujourd'hui</h2>${st.cache ? `<p class="mut" style="margin-top:0">L'argent et les opérations de ${P(st.cache)} sont privés et ne sont pas comptés ici.</p>` : ''}<div class="cx">${caisses.map(c => `<div><h3><span>${esc(c.nom)}</span>${n(c.t)}</h3><div class="bande" aria-hidden="true">${bande(c.l)}</div>${qui ? '' : c.l.map(p => `<p>${point(p.id)}${esc(p.nom)}${n(p.v)}</p>`).join('')}</div>`).join('') || '<p class="mut">Aucune caisse pour ce propriétaire.</p>'}</div></section>
   <section><h2>Toutes les dettes</h2>${qui ? `<div class="l"><b>${P(qui)} doit</b><b class="num">${fmt(b.dettes)}</b></div><div class="l"><b>On doit à ${P(qui)}</b><b class="num">${fmt(tous.qui.find(q => q.id === qui).du)}</b></div>` : `<div class="l"><b>Total</b><b class="num">${fmt(b.dettes)}</b></div>`}${avances.map(d => `<div class="l"><span><b>${P(d.debiteur)}</b> doit à <b>${P(d.creancier)}</b></span><b class="num">${fmt(d.montant)}</b></div>`).join('')}${avances.length ? `<p class="mut" style="font-size:14px">Pour rembourser, écrivez par exemple « ${P(avances[0].debiteur)} rembourse ${fmt(avances[0].montant)} à ${P(avances[0].creancier)} avec ${esc(st.caisses[0].nom)} ».</p>` : ''}${emprunts.map(e => `<div class="l"><b>${esc(e.nom)}</b><b class="num">reste ${fmt(reste(st, e))}</b><small>${P(e.emprunteur)} doit à ${e.preteurId ? P(e.preteurId) : esc(e.preteurNom)}, emprunté ${fmt(e.montant)}${e.echeance ? ', échéance ' + joli(e.echeance) : ''}</small></div>`).join('') || (avances.length ? '' : '<p class="mut">Personne ne doit rien.</p>')}</section>
   <div class="duo"><section><h2>Dépenses par catégorie</h2>${barres(b.categories, 'd', 'Aucune dépense ce mois-ci.')}</section>
   <section><h2>Revenus par catégorie</h2>${barres(b.categoriesRevenus, '', 'Aucun revenu ce mois-ci.')}</section></div>
