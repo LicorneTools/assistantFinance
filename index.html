@@ -42,6 +42,7 @@ form{display:flex;gap:8px;padding:12px;align-items:flex-end;border-top:1px solid
 .cx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 32px}.cx h3{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:600;margin:0 0 8px}.cx p{display:flex;align-items:center;gap:8px;margin:7px 0 0;font-size:15px}.cx p .num{margin-left:auto}
 .b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:8px 0;font-size:15px}.b .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fond)}.b i{display:block;height:100%;border-radius:4px;background:var(--rev);min-width:2px}.b i.d,.mois i.d,.lg .pt.d{background:var(--dep)}
 .mois{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}.mois div{height:130px;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-bottom:8px;border-bottom:1px solid var(--line)}.mois i,.lg .pt{background:var(--rev)}.mois i{width:min(24px,42%);border-radius:5px 5px 0 0}.lg{display:flex;gap:18px;font-size:14px;margin:-4px 0 10px}.lg span{display:flex;align-items:center;gap:7px}
+.jr{font-size:14px;font-weight:600;color:var(--mut);margin:18px 0 2px}.jr:first-letter{text-transform:uppercase}h2+.jr{margin-top:0}
 .op{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}.op:last-child{border:0}.op small{grid-column:2/-1;color:var(--mut);font-size:14px}
 nav{display:none}
 dialog{border:0;border-radius:var(--r);background:var(--bg);color:var(--ink);max-width:460px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px}dialog::backdrop{background:#1a0724b3}
@@ -367,7 +368,7 @@ function rapport(st, q) {
 
 function contexte(st, auj, moi) {
   const s = soldes(st), b = bilan(st, auj.slice(0, 7)), P = id => nomDe(st.personnes, id);
-  return [`Aujourd'hui : ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${(parId(st.personnes, moi) ?? st.personnes[0])?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`,
+  return [`Aujourd'hui : ${new Date(auj + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' })} ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${(parId(st.personnes, moi) ?? st.personnes[0])?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`,
     `Caisses (solde actuel par propriétaire) :\n${st.caisses.map(c => `- ${c.nom} : ` + st.personnes.filter(p => c.parts.some(x => x.qui === p.id) || s[c.id + '|' + p.id]).map(p => `${p.nom} ${fmt(s[c.id + '|' + p.id] || 0)}`).join(', ')).join('\n') || 'aucune'}`,
     `Emprunts :\n${st.emprunts.map(e => `- id=${e.id} « ${e.nom} » : ${P(e.emprunteur)} doit à ${nomPreteur(st, e)}, montant ${fmt(e.montant)}, reste ${fmt(reste(st, e))}, échéance ${e.echeance ?? 'aucune'}`).join('\n') || 'aucun'}`,
     `Mois en cours : revenus ${fmt(b.revenus)}, dépenses ${fmt(b.depenses)}, argent disponible ${fmt(b.disponible)}, reste à rembourser ${fmt(b.dettes)}\n${b.qui.map(q => `- ${q.nom} : revenus ${fmt(q.revenus)}, dépenses ${fmt(q.depenses)}, en caisse ${fmt(q.caisse)}, doit ${fmt(q.doit)}, on lui doit ${fmt(q.du)}`).join('\n')}`,
@@ -403,6 +404,7 @@ if (typeof module !== 'undefined') module.exports = { vuPar, categories, onglets
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const jour = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const joli = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const jourLong = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const joliMois = m => new Date(m + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const COLS = ['personnes', 'caisses', 'emprunts', 'ops'], CLE = 'finances-chat-v1';
@@ -430,7 +432,7 @@ ACTIONS (tableau vide s'il n'y a rien à enregistrer ou s'il manque une informat
 - {"action":"ajuster_solde","caisse","qui","montant" = vrai solde actuel} (uniquement si elle dit que le solde réel est différent)
 - {"action":"modifier","cible":"operation|emprunt|caisse|personne","id" ou "nom","champs":{champs changés, mêmes noms que ci-dessus}} (pour une caisse ou une personne, seul "nom" se modifie)
 - {"action":"supprimer","cible":"operation|emprunt|caisse|personne","id" ou "nom"}
-Dates AAAA-MM-JJ. Sans date : aujourd'hui. Pour renommer un propriétaire (« je m'appelle… ») : modifier, cible personne.
+Dates AAAA-MM-JJ. Chaque opération a une date. Calcule « hier », « avant-hier », « lundi dernier » ou « le 12 » à partir d'aujourd'hui (jamais dans le futur). Sans date : aujourd'hui. Date ambiguë : demande. Pour renommer un propriétaire (« je m'appelle… ») : modifier, cible personne.
 
 RÈGLES :
 - "pour" = la personne ou société concernée. "de_qui"/"vers_qui" = à qui est l'argent dans la caisse. Une caisse commune a plusieurs parts et chacun a son argent : pour elle, précise toujours de_qui/vers_qui. Si on ne sait pas à qui est l'argent, demande.
@@ -560,7 +562,7 @@ function dessinerChiffres() {
   ${qui ? '' : `<section><h2>Par propriétaire</h2><div class="scroll"><table><thead><tr><th>Qui</th><th>Revenus</th><th>Dépenses</th><th>Doit</th><th>On lui doit</th></tr></thead><tbody>${tous.qui.map(q => `<tr><td>${point(q.id)} ${esc(q.nom)}</td>${[q.revenus, q.depenses, q.doit, q.du].map(v => `<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
   <div class="duo"><section><h2>Emprunts</h2>${emprunts.map(e => `<div class="l"><b>${esc(e.nom)}</b><b class="num">reste ${fmt(reste(st, e))}</b><small>${P(e.emprunteur)} doit à ${e.preteurId ? P(e.preteurId) : esc(e.preteurNom)}, emprunté ${fmt(e.montant)}${e.echeance ? ', échéance ' + joli(e.echeance) : ''}</small></div>`).join('') || '<p class="mut">Aucun emprunt.</p>'}</section>
   <section><h2>Transferts entre propriétaires</h2>${b.transferts.map(t => `<div class="l"><span>${esc(t.de)} → ${esc(t.vers)}</span><b class="num">${fmt(t.montant)}</b></div>`).join('') || '<p class="mut">Aucun transfert ce mois-ci.</p>'}</section></div>
-  <section><h2>Opérations du mois</h2>${ops.slice(0, 200).map(o => { const d = decrireOp(st, o); return `<div class="op">${point(o.pour ?? o.deQui)}<b>${esc(o.categorie && o.categorie !== o.type ? o.categorie : o.type)}${o.pour ? ` <span class="mut" style="font-weight:400">${P(o.pour)}</span>` : ''}</b><b class="num">${o.type === 'Revenu' ? '+' : o.type === 'Dépense' ? '−' : ''}${fmt(d.montant)}</b><small>${joli(d.date)}, ${esc([d.detail.split(' · ')[0], o.description].filter(Boolean).join(', '))}</small></div>`; }).join('') || '<p class="mut">Aucune opération ce mois-ci.</p>'}${ops.length > 200 ? '<p class="mut">200 dernières affichées.</p>' : ''}</section>`;
+  <section><h2>Opérations du mois</h2>${ops.slice(0, 200).map((o, i, l) => { const d = decrireOp(st, o); return `${o.date !== l[i - 1]?.date ? `<h3 class="jr">${jourLong(o.date)}</h3>` : ''}<div class="op">${point(o.pour ?? o.deQui)}<b>${esc(o.categorie && o.categorie !== o.type ? o.categorie : o.type)}${o.pour ? ` <span class="mut" style="font-weight:400">${P(o.pour)}</span>` : ''}</b><b class="num">${o.type === 'Revenu' ? '+' : o.type === 'Dépense' ? '−' : ''}${fmt(d.montant)}</b><small>${esc([d.detail.split(' · ')[0], o.description].filter(Boolean).join(', '))}</small></div>`; }).join('') || '<p class="mut">Aucune opération ce mois-ci.</p>'}${ops.length > 200 ? '<p class="mut">200 dernières affichées.</p>' : ''}</section>`;
 }
 const vue = v => { document.body.dataset.vue = v; for (const x of ['chat', 'chiffres']) $('v-' + x).setAttribute('aria-pressed', x === v); if (v === 'chat') $('fil').scrollTop = 1e9; };
 $('v-chat').onclick = () => vue('chat'); $('v-chiffres').onclick = () => vue('chiffres');
