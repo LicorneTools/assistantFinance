@@ -4,15 +4,14 @@
 <title>Mes finances</title>
 <meta name="claude:search" content="Suivi de finances privé avec un assistant en chat : on raconte une dépense, un revenu, un transfert ou un emprunt, l'assistant propose l'enregistrement, on valide. Tableau de bord des caisses, y compris communes, des dettes et des dépenses par personne et société. Budget, trésorerie, caisse.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17101c);--fond:light-dark(#f4f1f6,#0f0a13);--ink:light-dark(#24122e,#f3edf6);--mut:light-dark(#6a5c73,#b3a5bd);--line:light-dark(#e2dae7,#362a3e);--co:light-dark(#4b1763,#d9b3ec);--sur:light-dark(#fff,#2a0f38);--hero:#3a104e;--rev:light-dark(#4b1763,#cfa3e6);--dep:light-dark(#c3a4d3,#74508a);--rouge:light-dark(#b3261e,#ff9d94);--r:18px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0e1626;--fond:#070c16;--ink:#e9eff8;--mut:#9aa9c0;--line:#25344e;--co:#8be4ee;--sur:#06212a;--rev:#5fd3e3;--dep:#7f8fb8;--rouge:#ff8080;--or:#ffc94a;--r:4px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--fond);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-h1,h2,.gros{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.015em}h2{font-size:19px}
+body{margin:0;background:radial-gradient(60% 42% at 8% 0,#0f4a4a99,transparent),radial-gradient(50% 45% at 100% 34%,#5b173e88,transparent),radial-gradient(60% 40% at 30% 100%,#123a6677,transparent),var(--fond);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+h1,h2,.gros{font-family:"Chakra Petch",Figtree,sans-serif;font-weight:600;line-height:1.15;margin:0;letter-spacing:0}h2{font-size:19px}
 button,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:600}
+button{min-height:44px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:600}
 button.p{background:var(--co);border-color:var(--co);color:var(--sur)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #f0ae1c;outline-offset:2px}[hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}.neg{color:var(--rouge)}
@@ -22,39 +21,47 @@ header{display:flex;align-items:center;justify-content:space-between;padding:14p
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:20px;padding:0 24px 24px}
 #chat{order:2;display:flex;flex-direction:column;background:var(--bg);border-radius:var(--r);min-height:0;overflow:hidden}
 #fil{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
-.m{white-space:pre-wrap;overflow-wrap:anywhere}.m.moi{align-self:flex-end;max-width:88%;background:var(--co);color:var(--sur);padding:10px 16px;border-radius:18px 18px 4px 18px}
-.carte{background:var(--fond);border-radius:14px;padding:16px;white-space:normal;margin-top:10px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere}.m.moi{align-self:flex-end;max-width:88%;background:#1d3a57;color:var(--ink);padding:10px 16px;border-radius:var(--r)}
+.carte{background:var(--fond);border-radius:var(--r);padding:16px;white-space:normal;margin-top:10px}
 .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.l:last-child{border:0}.l small{grid-column:1/-1;color:var(--mut);font-size:14px}
 .al{color:var(--rouge);margin:10px 0 0;font-weight:600}.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.mv{margin:12px 0 4px;color:var(--mut);font-size:14px}
-#sug{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 14px}#sug button{font-size:14px;padding:0 14px;border-radius:22px}
+#sug{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 14px}#sug button{font-size:14px;padding:0 14px;border-radius:var(--r)}
 form{display:flex;gap:8px;padding:12px;align-items:flex-end;border-top:1px solid var(--line)}
-#txt{flex:1;resize:none;min-height:48px;max-height:160px;padding:11px 14px;border:0;border-radius:14px;background:var(--fond)}#env{min-height:48px}
+#txt{flex:1;resize:none;min-height:48px;max-height:160px;padding:11px 14px;border:0;border-radius:var(--r);background:var(--fond)}#env{min-height:48px}
 #chiffres{overflow-y:auto;border-radius:var(--r)}
-#hero{background:var(--hero);color:#fff;border-radius:var(--r);padding:26px 28px 20px}#hero .gros{font-size:clamp(34px,4.6vw,56px);margin:2px 0 18px}
-.bande{display:flex;gap:3px;height:12px}.bande i{border-radius:3px;min-width:3px}#hero .bande{height:34px}#hero .bande i{border-radius:6px;transition:opacity .2s}
-.filtre{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.filtre button{background:transparent;border-color:transparent;color:#fff;text-align:left;padding:8px 14px;line-height:1.3}.filtre button:hover{background:#ffffff14}.filtre [aria-pressed=true]{background:#ffffff26}
-.filtre span{display:flex;align-items:center;gap:8px}.filtre small{font-size:14px;font-weight:500;color:#e4d3ec}
+.bande{display:flex;gap:3px;height:12px}.bande i{border-radius:3px;min-width:3px}
+#hero{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#hud{position:absolute;z-index:200;left:4px;top:4px;pointer-events:none}#hud .gros{font-size:clamp(28px,3vw,40px);color:var(--or)}
+#tout{position:absolute;z-index:200;right:4px;top:4px}
+#scene{position:relative;height:min(74dvh,680px);cursor:grab;overflow:hidden}#scene.glisse{cursor:grabbing}#globe{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;left:0;top:0;width:136px;margin:-23px 0 0 -68px;padding:0;border:0;background:none;display:grid;justify-items:center;line-height:1.2;text-shadow:0 0 4px #04070e,0 0 4px #04070e,0 1px 8px #04070e;font:600 14px/1.2 "Chakra Petch",Figtree,sans-serif}
+.nd b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;margin-top:3px}.nd small{font:500 13px/1.2 Figtree,sans-serif;color:#d3deee}
+.nd i{width:46px;height:46px;display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;text-shadow:none}.nd i::before,.nd i::after{content:"";grid-area:1/1;width:100%;height:100%;background:var(--c)}.nd i::after{background:#0a1322;transform:scale(.8)}.nd i>*{grid-area:1/1;z-index:1}
+.nd.pr i::before,.nd.pr i::after{border-radius:50%}.nd.ca i::before,.nd.ca i::after{clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%)}
+.nd.pr i{box-shadow:0 0 18px var(--c);border-radius:50%}.nd[aria-pressed=true] i::after{background:var(--c)}.nd.ca[aria-pressed=true] i::after{background:#2c4a6e}.nd.flou{filter:saturate(.3) brightness(.6)}
+.nd:focus-visible{outline:0}.nd:focus-visible i{outline:3px solid #f0ae1c;outline-offset:3px;border-radius:50%}
+.leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:0;font-size:14px;color:var(--mut)}.leg span{display:flex;align-items:center;gap:7px}.leg i{width:22px;border-top:2px dashed #cfe3f5}.leg i.d{border-top:3px solid #ff5a5a}
+#fiche{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:12px auto 0;max-width:460px}#fiche h2{display:flex;justify-content:space-between;gap:12px}#fiche p{display:flex;align-items:center;gap:8px;margin:8px 0 0}#fiche p .num{margin-left:auto}
 .tete{display:flex;align-items:center;gap:6px;margin:26px 4px 14px}.tete h2{font-size:26px;margin-right:auto}.tete h2::first-letter{text-transform:uppercase}.tete button{padding:0;width:44px}
 .cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 4px 4px}.cles .gros{font-size:clamp(18px,2vw,26px);margin:0}
-#corps section{background:var(--bg);border-radius:var(--r);padding:20px 22px;margin-top:16px}#corps h2{margin-bottom:12px}
+#corps section{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:20px 22px;margin-top:16px}#corps h2{margin-bottom:12px}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 16px}
 .cx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 32px}.cx h3{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:600;margin:0 0 8px}.cx p{display:flex;align-items:center;gap:8px;margin:7px 0 0;font-size:15px}.cx p .num{margin-left:auto}
 .b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:8px 0;font-size:15px}.b .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fond)}.b i{display:block;height:100%;border-radius:4px;background:var(--rev);min-width:2px}.b i.d,.mois i.d,.lg .pt.d{background:var(--dep)}
 .mois{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}.mois div{height:130px;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-bottom:8px;border-bottom:1px solid var(--line)}.mois i,.lg .pt{background:var(--rev)}.mois i{width:min(24px,42%);border-radius:5px 5px 0 0}.lg{display:flex;gap:18px;font-size:14px;margin:-4px 0 10px}.lg span{display:flex;align-items:center;gap:7px}
 .jr{font-size:14px;font-weight:600;color:var(--mut);margin:18px 0 2px}.jr:first-letter{text-transform:uppercase}h2+.jr{margin-top:0}
 .op{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}.op:last-child{border:0}.op small{grid-column:2/-1;color:var(--mut);font-size:14px}
-.fo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;border:0}.fo label{display:block;font-size:14px;font-weight:600}.fo input,.fo select{display:block;width:100%;min-height:46px;margin-top:5px;padding:0 10px;font:16px Figtree,system-ui,sans-serif;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px}.fo .trou input,.fo .trou select{border:2px solid var(--rouge)}.fo .ap,.fo>.act,.fo>.al{grid-column:1/-1;margin:0}.fo p{margin:0 0 6px}.dt{background:var(--bg);border-radius:12px;padding:10px 12px}
+.fo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;border:0}.fo label{display:block;font-size:14px;font-weight:600}.fo input,.fo select{display:block;width:100%;min-height:46px;margin-top:5px;padding:0 10px;font:16px Figtree,system-ui,sans-serif;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.fo .trou input,.fo .trou select{border:2px solid var(--rouge)}.fo .ap,.fo>.act,.fo>.al{grid-column:1/-1;margin:0}.fo p{margin:0 0 6px}.dt{background:var(--bg);border-radius:var(--r);padding:10px 12px}
 @media(max-width:480px){.fo label:not(.dm){grid-column:1/-1}}
 nav{display:none}
 header>div{display:flex;gap:8px}#qui-b{display:flex;align-items:center;gap:8px}
-#acc-c{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}#acc-c button{min-height:112px;font:700 24px "Bricolage Grotesque",Figtree,sans-serif;border-radius:16px;border:0;background:var(--co);color:var(--sur)}#acc-m:empty{display:none}#acc-non{margin-top:14px}
-dialog{border:0;border-radius:var(--r);background:var(--bg);color:var(--ink);max-width:460px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px}dialog::backdrop{background:#1a0724b3}
+#acc-c{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}#acc-c button{min-height:112px;font:600 24px "Chakra Petch",Figtree,sans-serif;border-radius:var(--r);border:0;background:var(--co);color:var(--sur)}#acc-m:empty{display:none}#acc-non{margin-top:14px}
+dialog{border:0;border-radius:var(--r);background:var(--bg);color:var(--ink);max-width:460px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px}dialog::backdrop{background:#04070ecc}
 dialog h2+p,dialog p{margin:8px 0 12px;font-size:15px}dialog section{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}dialog ol{padding-left:20px;font-size:15px}dialog li{margin:6px 0}dialog a{color:var(--co)}
-dialog input:not([type=file]),dialog select{width:100%;min-height:46px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--fond);color:inherit}
+dialog input:not([type=file]),dialog select{width:100%;min-height:46px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--fond);color:inherit}
 @media(max-width:899px){header{padding:10px 16px}header h1{font-size:20px}main{display:block;padding:0 12px}#chat,#chiffres{height:100%}#chiffres{padding-bottom:16px}body[data-vue=chat] #chiffres,body[data-vue=chiffres] #chat{display:none}
-nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}nav button{flex:1;border:0;background:transparent;color:var(--mut)}nav [aria-pressed=true]{background:var(--co);color:var(--sur)}
-#hero{padding:20px 18px 14px}.filtre button{flex:1 1 40%;padding:8px 10px}.filtre button:first-child{flex-basis:100%}#corps section{padding:18px 16px}}
+nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}nav button{flex:1;border:0;background:transparent;color:var(--mut)}nav button{border:1px solid var(--line);font-family:"Chakra Petch",Figtree,sans-serif}nav [aria-pressed=true]{background:#1b2c46;border-color:var(--co);color:var(--ink)}
+#hud{position:static;text-align:center}#tout{top:66px;right:0}#hud .gros{font-size:30px}#scene{height:min(112vw,60dvh);margin:0 -12px}#corps section{padding:18px 16px}}
 @media(max-width:480px){.cles{grid-template-columns:1fr;gap:4px}.cles div{display:flex;justify-content:space-between;align-items:baseline}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -66,21 +73,23 @@ nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)
 <form id="f"><textarea id="txt" rows="1" aria-label="Votre message" placeholder="Racontez ou demandez…"></textarea><button class="p" id="env">Envoyer</button></form>
 </section>
 <section id="chiffres" aria-label="Tableau de bord"><p id="etat" class="mut">Chargement de vos données…</p>
-<div id="hero"><div>Argent disponible</div><div class="gros num" id="dispo">…</div><div class="bande" id="bande" aria-hidden="true"></div><div class="filtre" id="filtre" role="group" aria-label="Propriétaire" hidden></div></div>
+<div id="hero"><div id="hud"><div>Argent disponible</div><div class="gros num" id="dispo">…</div></div><button id="tout" data-q="" hidden>Tout voir</button>
+<div id="scene"><canvas id="globe" aria-hidden="true"></canvas><div id="filtre" role="group" aria-label="Propriétaires et caisses"></div></div>
+<p class="leg" id="leg" hidden><span><i></i>Argent dans la caisse</span><span><i class="d"></i>Dette, vers celui à qui on doit</span></p><div id="fiche" aria-live="polite" hidden></div></div>
 <div class="tete"><h2 id="mois"></h2><button id="prec" aria-label="Mois précédent">‹</button><button id="suiv" aria-label="Mois suivant">›</button></div>
 <div id="corps"></div>
 <section id="gs" hidden><h2>Tableau Google Sheets</h2><p id="gs-t"></p>
 <form id="gs-f" style="padding:0;border:0"><input id="gs-u" aria-label="Lien du tableau Google Sheets" placeholder="Collez le lien d'un tableau vide" style="flex:1;min-height:44px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 12px"><button class="p">Relier</button></form>
 <div class="act" id="gs-a"><a id="gs-l" target="_blank" rel="noopener" style="color:var(--co);align-self:center">Ouvrir le tableau</a><button id="gs-m">Mettre à jour maintenant</button></div></section></section>
 </main>
-<nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Tableau de bord</button></nav>
+<nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Globe et chiffres</button></nav>
 <style>body[data-ferme]>:not(dialog){visibility:hidden}#acc form{display:block;border:0;padding:0;margin-top:14px}#acc label{display:block;font-weight:600;margin-bottom:8px}#acc-code{font-size:28px;letter-spacing:.4em;text-align:center}</style>
 <dialog id="reg"><h2>Réglages</h2>
 <h3 style="font-size:16px;margin:18px 0 0">Google Sheets</h3><p>Relié : chaque opération validée est écrite dans votre tableau.</p>
 <p class="mut">Pour un autre appareil : ouvrez cette page et tapez le mot de passe de l'application.</p><div class="act"><button id="gs-fin">Ne plus relier</button></div>
 <section><h2>Assistant</h2><p><label for="cle">Clé API Mistral</label></p><input type="password" id="cle" autocomplete="off" placeholder="Collez votre clé">
 <p class="mut">Elle reste dans ce navigateur et n'est envoyée qu'à Mistral. Ne l'écrivez jamais dans le code sur GitHub. Vider le champ l'efface.</p><button id="cle-ok">Enregistrer la clé</button></section>
-<p id="reg-m" role="status"></p><p class="mut">Version du 24/12/2026 à 21:41</p><button id="fer">Fermer</button></dialog>
+<p id="reg-m" role="status"></p><p class="mut">Version du 24/12/2026 à 21:57</p><button id="fer">Fermer</button></dialog>
 <dialog id="acc" aria-labelledby="acc-h"><h2 id="acc-h" style="font-size:28px"></h2>
 <form id="acc-l"><label for="acc-lien">Mot de passe de l'application</label><input type="password" id="acc-lien" autocomplete="off"><div class="act"><button class="p">Continuer</button></div></form>
 <div id="acc-c"><button data-n="Marco" data-i="moi">Marco</button><button data-n="Carlos" data-i="frere">Carlos</button></div>
@@ -90,7 +99,7 @@ nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom)
 {
 // Remplace les services de claude.ai : données dans ce navigateur, assistant par l'API Mistral avec la clé saisie dans Réglages.
 const MODELE = 'mistral-medium-latest', D = 'finances-donnees-v1', K = 'finances-cle-mistral', NOMS = ['personnes', 'caisses', 'emprunts', 'ops'], el = i => document.getElementById(i), abonnes = {};
-const G = 'finances-sheets', M = 'finances-moi', CODES = {"Marco": "e2dbdac99c0490442025178b53db8e54ff7e9c110c859e958b182fbb592a440f", "Carlos": "048a5d4a14951ee59c11bc62c0e8629bbd6a603e5cb868514abdb7045aa58303"}, ADRESSE = "https://script.google.com/macros/s/AKfycbwXhOCxblA59kV23Bc_u5Hnv6ERwtuemyNB5Qhi002CQdowZFtZlthxzv7-tmSL5nnJ9w/exec", CLE_IA = {"iv": "VWPuvrQDMngP7PGl", "t": "zCg3ElKtJ7OvF0m3/dKAi5iPYh58yrcxVRzDcsn530eIbfPfjDzUX3kpMyFDrI38+MMVRQXd4PPqIF5sWw=="};
+const G = 'finances-sheets', M = 'finances-moi', CODES = {"Marco": "e2dbdac99c0490442025178b53db8e54ff7e9c110c859e958b182fbb592a440f", "Carlos": "048a5d4a14951ee59c11bc62c0e8629bbd6a603e5cb868514abdb7045aa58303"}, ADRESSE = "https://script.google.com/macros/s/AKfycbwXhOCxblA59kV23Bc_u5Hnv6ERwtuemyNB5Qhi002CQdowZFtZlthxzv7-tmSL5nnJ9w/exec", CLE_IA = {"iv": "7e9fZuD152xk+Us6", "t": "FVBwj1NhwxsYY4cw2Ovx7peRKsdOPGwUk6Ga362CwORzryRlG4QS+QoiXYcjL3yAX5QWo300gt2jOyXADw=="};
 const lire = () => {
   const d = JSON.parse(localStorage.getItem(D)) ?? { personnes: { moi: { nom: 'Marco', cree: 1 }, frere: { nom: 'Carlos', cree: 2 } }, caisses: {}, emprunts: {}, ops: {} };
   // Les premières versions disaient « Moi » et « Mon frère ».
@@ -475,8 +484,8 @@ const COLS = ['personnes', 'caisses', 'emprunts', 'ops'], CLE = 'finances-chat-v
 // « Je » = la personne choisie à l'entrée. Chacun a sa propre conversation.
 const moi = () => { try { return localStorage.getItem('finances-moi') || 'moi'; } catch { return 'moi'; } }, cleFil = CLE + (moi() === 'moi' ? '' : '-' + moi());
 const st = Object.fromEntries(COLS.map(c => [c, []])), charge = new Set();
-let db = null, sample = null, sampleVu = Promise.resolve(), occupe = null, mois = jour().slice(0, 7), qui = '', fil = [];
-const COUL = ['#e0487f', '#3f86f2', '#f0ae1c', '#1fa487', '#8b7a96'], coul = id => COUL[Math.min(4, Math.max(0, st.personnes.findIndex(p => p.id === id)))];
+let db = null, sample = null, sampleVu = Promise.resolve(), occupe = null, mois = jour().slice(0, 7), qui = '', sel = '', fil = [];
+const COUL = ['#ff5c8f', '#4b9bff', '#ffb52e', '#2ccfa4', '#a394c4'], coul = id => COUL[Math.min(4, Math.max(0, st.personnes.findIndex(p => p.id === id)))];
 try { const s = JSON.parse(localStorage.getItem(cleFil) || '{}'); fil = Array.isArray(s.fil) ? s.fil : []; $('txt').value = s.brouillon || ''; } catch {}
 const garder = () => { fil = fil.slice(-40); try { localStorage.setItem(cleFil, JSON.stringify({ fil, brouillon: $('txt').value })); } catch {} };
 const visible = () => masquer(st, moi());
@@ -671,19 +680,108 @@ $('f').onsubmit = e => { e.preventDefault(); if (occupe) return occupe.abort(); 
 const court = n => n >= 1e6 ? (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
 // Chaque caisse se lit comme un tissage : une bande par propriétaire, large comme sa part.
 const bande = parts => parts.filter(p => p.v > 0).map(p => `<i style="flex:${p.v};background:${coul(p.id)}${qui && p.id !== qui ? ';opacity:.25' : ''}"></i>`).join('');
+// Globe : propriétaires et caisses sont des boutons posés sur la sphère. L'arrière reste atteignable au clavier, le globe tourne vers le bouton choisi.
+// Continents : un point tous les 2 degrés, d'après Natural Earth (domaine public).
+const TERRE = atob('/P/n//+HH/7/wz/8/3/gP/D//weAH/j//x8AgAH+3/8fAAAGAPn9/wEAAAIAwOf/AQAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAQAAAAA4AAAAAAAAAAAAAAYAAAAA4AAAAAAAAAAAAIAAAQAAAADwAQAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAcAAGAAAAAIAfAAAAAAAAAAAA4AEAAAAAAAD8AwAAAAEAAAAAA38AAAAAAAAA/gEAAIAHAAAAAJ//AAAAAAAAAPgPAAAAfgAAAAD4/w8AAAAAAAAA/wMAAMAfAAAAAP7/BwAAAAAAAAD/AwAAwD8AAAAA+P8PAAAAAAAAAPwfAAAA/scAAADA//8AAAAAAAAAgP8fAACA/zAAAADg/x8AAAAAAAAAgP8fAADA/2AAAAAA/z8AAAAAAAAAAP9/AAAA/48BAAAA8H8AQAAAAAAAAPz/BwAA8P8xAAAAAPwMAAAAAAAAAID//wEAAPz/CAAAAAA6AgAAAAAAAADA//8BAAD8fwAAAAAAEAAAAAAAAAAAwP//AwAA+P8AAAAAAAAgAAAAAAAAAMD//w8AAPD/AQAAADAAXAAAAAAAAAAA//9/AADA/wcAAAAAAOAFAAAAAAAAAPj//wAAAP5/AAAAgICBDwAAAAAAAACA//8BAADw/w8AAACMCxQAAAAAAAAAAPj/AwAAAP//AQAAYLwIAAAAAAAAAAAA/z8AAADw/z8AAACKAwAAAAAAAAAAAOD/AwAAAP//BwAAUDAAAAAAAAAAAAAA/g8AAPz+/38AAAACAgAAAAAAAAAAAPoPAAD4////AwACBMAAAAAAAAAAAADCDwAA8P///w8AA4igAAAAAAAAAAAABgEAAPj///8BAAfAAQEAAAAAAAAAgAMAAAD4//9/B4AD+EAAAAAAAAAAADQAAAAA/v//zwPwQB8IAAAAAAAAAPAHIQAA4P//f/4AH/xAAAAAAAAAAOAjCAAAgP////wDfvgBAAAAAAAAAMADBAAAgP////6H//0HAAAAAAAAAPAAAAAA4P//33/4//8LAAAAAAAAwA8AAAAA/v9/f/7//x8AAAAAAACAHwgAAAD8/3+f////HwAAAAAAAOh/AwAAAP7///////8DAAAAAADA/z8AAADwf4P/////jwAAAAAAwP9/AAAA8AfA/////2EAAAAAAP7/DwAAAHgA/v///0cMAAAAAPz/DwAAgIPpP////xECAAAAgP//AwAAePD++f//7xAAAAAA//8PAAD4yMn5//9/AAAAAMD//wUAAF4P9////ycAAADA//8HAAD+z/v///8BAAAA+P8/AwD8//////8DAAAA//+PAAD8//////8AAADw//sDAPf/////fwgAAP9/fwAg/P////9jAAT8fz4AIOL///8fCIDA/+EBAJD///8/CHD8PwwAgOv///9PwP9/CAbA/f///zfw/5cxBP7///////8Tz8D7/////K+bB/D+///j6To/YOD/HwDO8QGA/wwAEXwAwgEAFD4AMQIgfwQAAPABCAAeAAAAAA=='), D2R = Math.PI / 180, calme = matchMedia('(prefers-reduced-motion:reduce)');
+const xyz = (lat, lon) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
+const SOL = []; { let k = 0; for (let la = -84; la <= 84; la += 2) { const n = Math.round(180 * Math.cos(la * D2R)); for (let i = 0; i < n; i++, k++) if (TERRE.charCodeAt(k >> 3) >> (k & 7) & 1) SOL.push(xyz(la * D2R, (i * 360 / n - 180) * D2R)); } }
+// Le maillage de triangles : un icosaèdre divisé une fois.
+const MAILLES = (() => {
+  const t = (1 + Math.sqrt(5)) / 2, u = v => { const n = Math.hypot(...v); return v.map(x => x / n); }, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), v = [];
+  for (const a of [-1, 1]) for (const b of [-t, t]) v.push(u([0, a, b]), u([a, b, 0]), u([b, 0, a]));
+  const pts = [...v], l = []; for (const [i, a] of v.entries()) for (const b of v.slice(i + 1)) if (d(a, b) < 1.1) pts.push(u([a[0] + b[0], a[1] + b[1], a[2] + b[2]]));
+  for (const [i, a] of pts.entries()) for (const b of pts.slice(i + 1)) if (d(a, b) < .65) l.push([a, b]);
+  return l;
+})();
+const G = { yaw: 47 * D2R, pit: 12 * D2R, v: 0, cible: null, auto: true, vu: true, raf: 0, t: 0, noeuds: [], liens: [], dette: false };
+const borne = x => Math.max(-1.1, Math.min(1.1, x));
+const tourner = () => { const a = Math.cos(G.yaw), b = Math.sin(G.yaw), c = Math.cos(G.pit), d = Math.sin(G.pit); return ([x, y, z]) => { const z1 = x * b + z * a; return [x * a - z * b, y * c - z1 * d, y * d + z1 * c]; }; };
+function arc(a, b) {
+  const w = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) || 1e-6, n = Math.max(12, Math.round(w * 26)), s = Math.sin(w) || 1e-6;
+  return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, h = (1 + .07 * w * Math.sin(Math.PI * t)) / s; return a.map((x, k) => (x * Math.sin((1 - t) * w) + b[k] * Math.sin(t * w)) * h); });
+}
+function peindreGlobe() {
+  const cv = $('globe'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  const px = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * px) || cv.height !== Math.round(H * px)) { cv.width = Math.round(W * px); cv.height = Math.round(H * px); }
+  const x = cv.getContext('2d'), R = Math.min(W, H) * .43, X = W / 2, Y = H / 2, rot = tourner(), trait = (l, vu) => { x.beginPath(); let haut = true; for (const q of l) { const p = rot(q); if (!vu(p)) { haut = true; continue; } const a = X + p[0] * R, b = Y - p[1] * R; haut ? x.moveTo(a, b) : x.lineTo(a, b); haut = false; } x.stroke(); };
+  x.setTransform(px, 0, 0, px, 0, 0); x.clearRect(0, 0, W, H);
+  const rond = (r, f) => { x.beginPath(); x.arc(X, Y, r, 0, 7); x.fillStyle = f; x.fill(); }, rad = (cx, cy, r0, r1, l) => { const g = x.createRadialGradient(cx, cy, r0, cx, cy, r1); l.forEach(([t, c]) => g.addColorStop(t, c)); return g; };
+  rond(R * 1.16, rad(X, Y, R * .96, R * 1.16, [[0, '#58c9d955'], [1, '#58c9d900']]));
+  rond(R, rad(X - R * .25, Y - R * .3, R * .1, R * 1.3, [[0, '#1d4d74'], [.55, '#10284a'], [1, '#0a1329']]));
+  x.lineWidth = 1; x.strokeStyle = '#8fd0f030'; for (const l of MAILLES) trait(l, p => p[2] > 0);
+  for (const [bas, haut, c] of [[.02, .45, '#5fb4cf70'], [.45, 1.1, '#8fe0eecc']]) { x.fillStyle = c; x.beginPath(); const k = Math.max(1.1, R * .0075) * (bas > .4 ? 1 : .8); for (const q of SOL) { const p = rot(q); if (p[2] > bas && p[2] <= haut) x.rect(X + p[0] * R - k / 2, Y - p[1] * R - k / 2, k, k); } x.fill(); }
+  // Le liseré : vert d'eau en haut à droite, rouge en bas à gauche.
+  const bord = x.createLinearGradient(X - R, Y + R * .5, X + R, Y - R * .8); [[0, '#ff4f6a'], [.35, '#ff4f6a44'], [.6, '#8be4ee66'], [1, '#d9f0a0']].forEach(([t, c]) => bord.addColorStop(t, c));
+  x.strokeStyle = bord; x.lineWidth = 2.5; x.beginPath(); x.arc(X, Y, R, 0, 7); x.stroke();
+  x.strokeStyle = '#dfeaf6'; for (let i = 0; i < 120; i++) { const g = i % 10 === 0, a = i * 3 * D2R + G.yaw, r = R * 1.07; x.globalAlpha = g ? .85 : .35; x.lineWidth = g ? 2 : 1; x.beginPath(); x.moveTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); x.lineTo(X + Math.cos(a) * (r + (g ? 9 : 5)), Y + Math.sin(a) * (r + (g ? 9 : 5))); x.stroke(); }
+  x.globalAlpha = 1; x.lineCap = 'round';
+  const devant = p => p[2] > 0 || Math.hypot(p[0], p[1]) > 1;
+  for (const l of G.liens) {
+    x.globalAlpha = l.flou ? .15 : 1; x.setLineDash(l.dette ? [] : [2, 6]); x.lineWidth = l.dette ? 2.5 : 2; x.strokeStyle = l.c; trait(l.pts, devant); x.setLineDash([]);
+    if (l.dette && !l.flou) { const t = calme.matches ? .5 : G.t / 2600 % 1, p = rot(l.pts[Math.round(t * (l.pts.length - 1))]); if (devant(p)) { const a = X + p[0] * R, b = Y - p[1] * R; x.beginPath(); x.arc(a, b, 14, 0, 7); x.fillStyle = rad(a, b, 0, 14, [[0, '#ffe9a8'], [.25, '#ffc94acc'], [1, '#ffc94a00']]); x.fill(); } }
+  }
+  x.globalAlpha = 1;
+  for (const n of G.noeuds) { const p = rot(n.p), v = Math.max(0, Math.min(1, (p[2] - .08) * 5)); n.el.style.cssText = `--c:${n.c};transform:translate(${(X + p[0] * R).toFixed(1)}px,${(Y - p[1] * R).toFixed(1)}px) scale(${(.72 + .28 * Math.max(0, p[2])).toFixed(3)});opacity:${v};z-index:${Math.round(p[2] * 100) + 100};pointer-events:${v > .5 ? 'auto' : 'none'}`; }
+}
+function animer(t) {
+  const dt = Math.min(50, t - (G.avant ?? t)); G.avant = t; G.t = t;
+  if (G.cible) { const k = calme.matches ? 1 : 1 - Math.exp(-dt / 160); let e = (G.cible[1] - G.yaw) % (2 * Math.PI); if (e > Math.PI) e -= 2 * Math.PI; if (e < -Math.PI) e += 2 * Math.PI; const f = G.cible[0] - G.pit; G.yaw += e * k; G.pit += f * k; if (Math.abs(e) + Math.abs(f) < .002) G.cible = null; }
+  else if (G.v) { G.yaw += G.v * dt; G.v *= Math.exp(-dt / 400); if (Math.abs(G.v) < 2e-5) G.v = 0; }
+  else if (G.auto && !calme.matches) G.yaw += dt * 6e-5;
+  peindreGlobe(); G.raf = 0; reveil();
+}
+// Rien ne bouge et rien à montrer : la boucle s'arrête, pour la batterie.
+function reveil(force) { if (!G.raf && (force || (G.vu && (G.cible || G.v || (!calme.matches && (G.auto || G.dette)))))) G.raf = requestAnimationFrame(animer); else if (!G.raf) G.avant = undefined; }
+const viser = k => { const n = G.noeuds.find(n => n.k === k); if (n) { G.auto = false; G.v = 0; G.cible = [borne(n.lat - .1), n.lon]; reveil(true); } };
+function dessinerGlobe(vus, s, D) {
+  const cs = st.caisses.map(c => ({ c, l: vus.map(p => ({ id: p.id, nom: p.nom, v: s[c.id + '|' + p.id] || 0, a: c.parts.some(x => x.qui === p.id) })).filter(p => (p.a || p.v) && p.id !== visible().cache) })), cache = visible().cache;
+  // Un propriétaire, une caisse, un propriétaire… puis l'angle d'or : tout est éparpillé sans se chevaucher.
+  const l = []; for (let i = 0; i < Math.max(vus.length, cs.length); i++) { if (vus[i]) l.push({ k: 'q' + vus[i].id, p: vus[i] }); if (cs[i]) l.push({ k: 'c' + cs[i].c.id, x: cs[i] }); }
+  const foyer = document.activeElement?.closest?.('.nd')?.dataset.k;
+  $('filtre').innerHTML = l.map(({ k, p, x }) => {
+    if (p) { const pr = p.id === cache; return `<button class="nd pr ${qui && qui !== p.id ? 'flou' : ''}" data-k="${esc(k)}" ${pr ? 'aria-disabled="true"' : `data-q="${esc(p.id)}" aria-pressed="${p.id === qui}"`}><i><span>${esc(p.nom.trim()[0]?.toUpperCase())}</span></i><b>${esc(p.nom)}</b><small class="num">${pr ? 'privé' : fmt(p.caisse)}</small></button>`; }
+    const t = x.l.filter(p => !qui || p.id === qui).reduce((a, p) => a + p.v, 0);
+    return `<button class="nd ca ${(sel && sel !== x.c.id) || (qui && !x.l.some(p => p.id === qui)) ? 'flou' : ''}" data-k="${esc(k)}" data-c="${esc(x.c.id)}" aria-pressed="${x.c.id === sel}"><i><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="10" cy="5" rx="7" ry="3"/><path d="M3 5v5c0 1.7 3.1 3 7 3s7-1.3 7-3V5M3 10v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></i><b>${esc(x.c.nom)}</b><small class="num">${fmt(t)}</small></button>`;
+  }).join('');
+  G.noeuds = l.map(({ k, p, x }, i) => {
+    const lat = Math.asin(l.length < 2 ? 0 : .62 * (1 - 2 * ((i * 3 + 1) % l.length + .5) / l.length)), lon = 47 * D2R + i * 137.5 * D2R;
+    let c = p && coul(p.id); if (x) { const pos = x.l.filter(p => p.v > 0), tot = pos.reduce((a, p) => a + p.v, 0); let d = 0; c = tot ? `conic-gradient(${pos.map(p => { const a = d; d += p.v / tot * 100; return `${coul(p.id)} ${a}% ${d}%`; }).join(',')})` : '#6d7f9c'; }
+    return { k, lat, lon, p: xyz(lat, lon), c, el: $('filtre').children[i] };
+  });
+  const pos = k => G.noeuds.find(n => n.k === k)?.p, lien = (a, b, o) => pos(a) && pos(b) && G.liens.push({ pts: arc(pos(a), pos(b)), ...o });
+  G.liens = [];
+  for (const { c, l } of cs) for (const p of l) lien('q' + p.id, 'c' + c.id, { c: coul(p.id), flou: (qui && qui !== p.id) || (sel && sel !== c.id) });
+  for (const [a, b] of D) lien('q' + a, 'q' + b, { c: '#ff5a5a', dette: true, flou: !!sel || (qui && ![a, b].includes(qui)) });
+  G.dette = G.liens.some(l => l.dette && !l.flou);
+  if (foyer) [...$('filtre').children].find(x => x.dataset.k === foyer)?.focus({ preventScroll: true });
+  const f = cs.find(x => x.c.id === sel); $('fiche').hidden = !f; $('tout').hidden = !qui && !sel; $('leg').hidden = !cs.length;
+  if (f) $('fiche').innerHTML = `<h2><span>${esc(f.c.nom)}</span><span class="num">${fmt(f.l.reduce((a, p) => a + p.v, 0))}</span></h2>${f.l.map(p => `<p><span class="pt" style="background:${coul(p.id)}"></span>${esc(p.nom)}<span class="num ${p.v < 0 ? 'neg' : ''}">${fmt(p.v)}</span></p>`).join('') || '<p class="mut">Rien à vous dans cette caisse.</p>'}`;
+  peindreGlobe(); reveil();
+}
+{
+  const z = $('scene'); let d = null;
+  z.onpointerdown = e => { if (e.button) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, loin: false }; G.auto = false; G.v = 0; G.cible = null; };
+  z.onpointermove = e => {
+    if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.loin) { if (Math.hypot(dx, dy) < 6) return; d.loin = true; z.setPointerCapture(d.id); z.classList.add('glisse'); }
+    const R = Math.min(z.clientWidth, z.clientHeight) * .43, dt = Math.max(1, e.timeStamp - d.t); G.yaw -= dx / R; G.pit = borne(G.pit + dy / R); G.v = -dx / R / dt; Object.assign(d, { x: e.clientX, y: e.clientY, t: e.timeStamp }); peindreGlobe();
+  };
+  z.onpointerup = z.onpointercancel = e => { if (!d || e.pointerId !== d.id) return; if (!d.loin || calme.matches || e.timeStamp - d.t > 80) G.v = 0; else G.v = Math.max(-.004, Math.min(.004, G.v)); d = null; z.classList.remove('glisse'); reveil(); };
+  $('filtre').addEventListener('focusin', e => { const n = e.target.closest('.nd'); if (n?.matches(':focus-visible')) viser(n.dataset.k); });
+  // Le navigateur fait défiler la scène vers un bouton caché : on la remet en place.
+  z.onscroll = () => { z.scrollTop = z.scrollLeft = 0; };
+  new ResizeObserver(peindreGlobe).observe(z); new IntersectionObserver(([e]) => { G.vu = e.isIntersecting; reveil(); }).observe(z);
+}
 function dessinerChiffres() {
   $('mois').textContent = joliMois(mois); $('suiv').disabled = mois >= jour().slice(0, 7);
   if (!pret()) return;
   const st = visible();
   if (!st.personnes.some(p => p.id === qui && p.id !== st.cache)) qui = '';
+  if (!st.caisses.some(c => c.id === sel)) sel = '';
   const b = bilan(st, mois, qui), tous = bilan(st, mois), s = soldes(st), n = v => `<span class="num ${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`, point = id => `<span class="pt" style="background:${coul(id)}"></span>`;
   $('dispo').textContent = fmt(tous.disponible);
-  $('filtre').hidden = $('bande').hidden = !st.caisses.length;
+  dessinerGlobe(st.personnes.map(p => ({ ...p, ...tous.qui.find(q => q.id === p.id) })), s, [...dettes(st).map(d => [d.debiteur, d.creancier]), ...st.emprunts.filter(e => e.preteurId && reste(st, e) > 0).map(e => [e.emprunteur, e.preteurId])]);
   if (!st.caisses.length) { $('corps').innerHTML = '<section><h2>Vos caisses sont vides</h2><p>Dites à l\'assistant qui sont les propriétaires et combien chacun a dans chaque caisse. Le tableau de bord se remplit tout seul.</p><button class="p" data-chat>Décrire mes caisses</button></section>'; return; }
-  $('bande').innerHTML = bande(tous.qui.map(q => ({ id: q.id, v: q.caisse })));
-  const foyer = document.activeElement?.dataset?.q;
-  $('filtre').innerHTML = [{ id: '', nom: 'Tous', caisse: tous.disponible }, ...tous.qui].map(p => `<button data-q="${esc(p.id)}" aria-pressed="${p.id === qui}"><span>${p.id ? point(p.id) : ''}${esc(p.nom)}</span><small class="num">${fmt(p.caisse)}</small></button>`).join('');
-  if (foyer !== undefined) [...$('filtre').children].find(x => x.dataset.q === foyer)?.focus();
   const barres = (l, cl, rien) => { const mc = Math.max(1, ...l.map(c => c.montant)), t = l.reduce((a, c) => a + c.montant, 0); return l.map(c => `<div class="b"><span>${esc(c.nom)} <span class="mut">${Math.round(c.montant / t * 100)} %</span></span><span class="num">${fmt(c.montant)}</span><span class="bar"><i class="${cl}" style="width:${c.montant / mc * 100}%"></i></span></div>`).join('') || `<p class="mut">${rien}</p>`; };
   const six = [5, 4, 3, 2, 1, 0].map(i => { const m = moisDe(mois, -i); return { m, ...bilan(st, m, qui) }; }), mx = Math.max(1, ...six.flatMap(x => [x.revenus, x.depenses]));
   const ops = st.ops.filter(o => o.date.startsWith(mois) && (!qui || (o.pour ? o.pour === qui : [o.deQui, o.versQui].includes(qui)))).sort((x, y) => y.date.localeCompare(x.date) || y.cree - x.cree);
@@ -702,7 +800,7 @@ function dessinerChiffres() {
 const vue = v => { document.body.dataset.vue = v; for (const x of ['chat', 'chiffres']) $('v-' + x).setAttribute('aria-pressed', x === v); if (v === 'chat') $('fil').scrollTop = 1e9; };
 $('v-chat').onclick = () => vue('chat'); $('v-chiffres').onclick = () => vue('chiffres');
 $('prec').onclick = () => { mois = moisDe(mois, -1); dessinerChiffres(); }; $('suiv').onclick = () => { mois = moisDe(mois, 1); dessinerChiffres(); };
-$('filtre').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; qui = b.dataset.q; b.focus(); dessinerChiffres(); };
+$('hero').onclick = e => { const b = e.target.closest('[data-q],[data-c]'); if (!b) return; const q = b.dataset.q, c = b.dataset.c; if (c) { sel = sel === c ? '' : c; qui = ''; } else { qui = qui === q ? '' : q; sel = ''; } if (b.dataset.k) viser(b.dataset.k); dessinerChiffres(); };
 $('corps').onclick = e => { if (e.target.dataset.chat !== undefined) { vue('chat'); $('txt').focus(); } };
 vue('chat'); taille(); dessinerFil(); dessinerChiffres();
 
@@ -738,6 +836,7 @@ $('gs-f').onsubmit = async e => {
   } catch (x) { etatGs(ERR_GS[x?.code] ?? 'Impossible de lire ce tableau. Réessayez.'); }
 };
 
+let ouvert = false;
 const panne = t => { $('etat').hidden = !t; $('etat').textContent = t; };
 (async () => {
   const uses = n => window.claude?.use ? window.claude.use(n).catch(() => null) : null;
@@ -750,7 +849,7 @@ const panne = t => { $('etat').hidden = !t; $('etat').textContent = t; };
   for (const c of COLS) db.collection(c).onSnapshot(s => {
     st[c] = s.docs.map(d => ({ id: d.id, ...structuredClone(d.data()) })).sort((a, b) => (a.cree || 0) - (b.cree || 0));
     if (!s.metadata.fromCache) charge.add(c);
-    if (pret()) { clearTimeout(t); panne(''); }
+    if (pret()) { clearTimeout(t); panne(''); if (!ouvert) { ouvert = true; viser('q' + moi()); vue(st.caisses.length ? 'chiffres' : 'chat'); } }
     const cle = [st.caisses.length, pret(), moi(), ...st.personnes.map(p => p.nom)].join('|'); if ($('fil').dataset.n !== cle && !occupe) { $('fil').dataset.n = cle; dessinerFil(); }
     dessinerChiffres();
   }, () => { clearTimeout(t); panne('La connexion à vos données est coupée. Rechargez la page.'); });
