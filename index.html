@@ -126,17 +126,19 @@ const dire = t => { el('reg-m').textContent = t; };
 const afficherLien = () => { const l = !!lien(); el('gs-non').hidden = l; el('gs-oui').hidden = !l; el('gs-etat').textContent = l ? 'Relié : chaque opération validée est écrite dans votre tableau.' : 'Reliez un tableau : vos données y seront écrites toutes seules et vous suivront sur vos appareils.'; };
 const copier = async (t, ok) => { try { await navigator.clipboard.writeText(t); dire(ok); } catch { dire('Copie refusée par le navigateur.'); } };
 el('gs-script').onclick = () => { let k = localStorage.getItem(GS); if (!k) localStorage.setItem(GS, k = crypto.randomUUID() + crypto.randomUUID()); copier(SCRIPT.replace('__SECRET__', k), 'Script copié.'); };
-el('gs-copie').onclick = () => copier(location.origin + location.pathname + '#lien=' + encodeURIComponent(lien()), 'Lien copié. Il donne accès à vos finances : ne le partagez avec personne.');
+el('gs-copie').onclick = () => copier(location.origin + location.pathname + '#lien=' + encodeURIComponent(lien()) + (localStorage.getItem(K) ? '&cle=' + encodeURIComponent(localStorage.getItem(K)) : ''), 'Lien copié. Il donne accès à vos finances : ne le partagez avec personne.');
 el('gs-fin').onclick = () => { localStorage.removeItem(G); rev = null; afficherLien(); prevenir(); dire('Le tableau n\'est plus relié. Une copie des données reste dans ce navigateur.'); };
+// Le lien privé porte l'adresse du tableau et, au besoin, la clé Mistral.
+const deplier = t => { const m = t.match(/#lien=([^&]*)(?:&cle=(.*))?$/); if (m?.[2]) el('cle').value = decodeURIComponent(m[2]); return decodeURIComponent(m ? m[1] : t); };
 el('gs-ok').onclick = async () => {
-  let l = decodeURIComponent(el('gs-lien').value.trim().split('#lien=').pop()); if (!l.includes('#')) l += '#' + (localStorage.getItem(GS) ?? '');
+  let l = deplier(el('gs-lien').value.trim()); if (!l.includes('#')) l += '#' + (localStorage.getItem(GS) ?? '');
   if (!/^https:\/\/script\.google\.com\/[^#\s]+\/exec#[\w-]{30,}$/.test(l)) return dire('Il faut l\'adresse qui commence par https://script.google.com et finit par /exec, après avoir copié le script avec le bouton.');
   el('gs-ok').disabled = true; dire('Connexion…');
   try {
     const r = await appeler(l, {}), distant = NOMS.some(c => Object.keys(r.donnees[c]).length), d = lire(), local = NOMS.slice(1).some(c => Object.keys(d[c]).length);
     if (distant && local && !confirm('Ce tableau contient déjà des données. Elles vont remplacer celles de ce navigateur. Continuer ?')) return dire('Rien n\'a changé.');
     if (distant) { rev = r.rev; garderLocal(r.donnees); } else { const e = await appeler(l, { rev: r.rev, donnees: d, onglets: tableau(d) }); rev = e.rev; garderLocal(e.donnees); }
-    localStorage.setItem(G, l); el('gs-lien').value = ''; afficherLien(); dire('Tableau relié.');
+    localStorage.setItem(G, l); if (el('cle').value.trim()) localStorage.setItem(K, el('cle').value.trim()); el('gs-lien').value = ''; afficherLien(); dire('Tableau relié.');
   } catch (e) { dire(e.code === 'secret' ? 'Le code secret ne correspond pas : recopiez le script, puis déployez de nouveau.' : 'Tableau injoignable. Vérifiez l\'adresse et l\'accès « Tout le monde ».'); }
   finally { el('gs-ok').disabled = false; }
 };
@@ -144,8 +146,9 @@ el('reg-b').onclick = () => { afficherLien(); el('cle').value = localStorage.get
 // Lien privé : la partie après # n'est jamais envoyée à GitHub. Le clic sur Relier reste demandé, pour qu'un lien piégé ne détourne pas les données.
 const lienPrive = () => {
   const h = location.hash; if (!h.startsWith('#lien=')) return;
-  history.replaceState(null, '', location.pathname); if (lien()) return;
-  el('reg').close(); el('reg-b').onclick(); el('gs-lien').value = h; el('gs-ok').focus(); dire('Votre tableau est prêt : cliquez sur Relier.');
+  history.replaceState(null, '', location.pathname); if (lien() && !h.includes('&cle=')) return;
+  el('reg').close(); el('reg-b').onclick(); el('gs-lien').value = deplier(h);
+  if (lien()) { el('cle-ok').focus(); dire('Votre clé est prête : cliquez sur Enregistrer la clé.'); } else { el('gs-ok').focus(); dire('Tout est prêt : cliquez sur Relier.'); }
 };
 addEventListener('hashchange', lienPrive); lienPrive();
 el('fer').onclick = () => el('reg').close();
