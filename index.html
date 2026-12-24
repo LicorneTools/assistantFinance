@@ -4,86 +4,91 @@
 <title>Mes finances</title>
 <meta name="claude:search" content="Suivi de finances privé avec un assistant en chat : on raconte une dépense, un revenu, un transfert ou un emprunt, l'assistant propose l'enregistrement, on valide. Tableau de bord des caisses, y compris communes, des dettes et des dépenses par personne et société. Budget, trésorerie, caisse.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0f1430,#eef1ff);--mut:light-dark(#555d7d,#a3abca);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dcf5,#2a3352);--co:#1240e0;--lien:light-dark(#1240e0,#8fa8ff);--dep:light-dark(#e2572b,#ff8a5f);--rev:light-dark(#1240e0,#7d9aff);--rouge:light-dark(#b3261e,#ff9d94)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17101c);--fond:light-dark(#f4f1f6,#0f0a13);--ink:light-dark(#24122e,#f3edf6);--mut:light-dark(#6a5c73,#b3a5bd);--line:light-dark(#e2dae7,#362a3e);--co:light-dark(#4b1763,#d9b3ec);--sur:light-dark(#fff,#2a0f38);--hero:#3a104e;--rev:light-dark(#4b1763,#cfa3e6);--dep:light-dark(#c3a4d3,#74508a);--rouge:light-dark(#b3261e,#ff9d94);--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.gros{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
-h2{font-size:20px}button,textarea{font:inherit;color:inherit}
-button{min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:500}
-button.p{background:var(--co);border-color:var(--co);color:#fff}button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--lien);outline-offset:2px}[hidden]{display:none!important}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--mut);text-align:right}td{text-align:right}th:first-child,td:first-child{text-align:left}th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}tfoot td{font-weight:600}
+body{margin:0;background:var(--fond);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+h1,h2,.gros{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.015em}h2{font-size:19px}
+button,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:600}
+button.p{background:var(--co);border-color:var(--co);color:var(--sur)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #f0ae1c;outline-offset:2px}[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}.neg{color:var(--rouge)}
+.pt{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--mut)}th,td{text-align:right;padding:10px 0 10px 16px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}tbody tr:last-child td{border:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 10px}header h1{font-size:22px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:20px;padding:0 24px 24px}
+#chat{order:2;display:flex;flex-direction:column;background:var(--bg);border-radius:var(--r);min-height:0;overflow:hidden}
+#fil{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere}.m.moi{align-self:flex-end;max-width:88%;background:var(--co);color:var(--sur);padding:10px 16px;border-radius:18px 18px 4px 18px}
+.carte{background:var(--fond);border-radius:14px;padding:16px;white-space:normal;margin-top:10px}
+.l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.l:last-child{border:0}.l small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.al{color:var(--rouge);margin:10px 0 0;font-weight:600}.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.mv{margin:12px 0 4px;color:var(--mut);font-size:14px}
+#sug{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 14px}#sug button{font-size:14px;padding:0 14px;border-radius:22px}
+form{display:flex;gap:8px;padding:12px;align-items:flex-end;border-top:1px solid var(--line)}
+#txt{flex:1;resize:none;min-height:48px;max-height:160px;padding:11px 14px;border:0;border-radius:14px;background:var(--fond)}#env{min-height:48px}
+#chiffres{overflow-y:auto;border-radius:var(--r)}
+#hero{background:var(--hero);color:#fff;border-radius:var(--r);padding:26px 28px 20px}#hero .gros{font-size:clamp(34px,4.6vw,56px);margin:2px 0 18px}
+.bande{display:flex;gap:3px;height:12px}.bande i{border-radius:3px;min-width:3px}#hero .bande{height:34px}#hero .bande i{border-radius:6px;transition:opacity .2s}
+.filtre{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.filtre button{background:transparent;border-color:transparent;color:#fff;text-align:left;padding:8px 14px;line-height:1.3}.filtre button:hover{background:#ffffff14}.filtre [aria-pressed=true]{background:#ffffff26}
+.filtre span{display:flex;align-items:center;gap:8px}.filtre small{font-size:14px;font-weight:500;color:#e4d3ec}
+.tete{display:flex;align-items:center;gap:6px;margin:26px 4px 14px}.tete h2{font-size:26px;margin-right:auto}.tete h2::first-letter{text-transform:uppercase}.tete button{padding:0;width:44px}
+.cles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 4px 4px}.cles .gros{font-size:clamp(18px,2vw,26px);margin:0}
+#corps section{background:var(--bg);border-radius:var(--r);padding:20px 22px;margin-top:16px}#corps h2{margin-bottom:12px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 16px}
+.cx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 32px}.cx h3{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:600;margin:0 0 8px}.cx p{display:flex;align-items:center;gap:8px;margin:7px 0 0;font-size:15px}.cx p .num{margin-left:auto}
+.b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:8px 0;font-size:15px}.b .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fond)}.b i{display:block;height:100%;border-radius:4px;background:var(--rev);min-width:2px}.b i.d,.mois i.d,.lg .pt.d{background:var(--dep)}
+.mois{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}.mois div{height:130px;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-bottom:8px;border-bottom:1px solid var(--line)}.mois i,.lg .pt{background:var(--rev)}.mois i{width:min(24px,42%);border-radius:5px 5px 0 0}.lg{display:flex;gap:18px;font-size:14px;margin:-4px 0 10px}.lg span{display:flex;align-items:center;gap:7px}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}.op:last-child{border:0}.op small{grid-column:2/-1;color:var(--mut);font-size:14px}
+nav{display:none}
+dialog{border:0;border-radius:var(--r);background:var(--bg);color:var(--ink);max-width:460px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px}dialog::backdrop{background:#1a0724b3}
+dialog h2+p,dialog p{margin:8px 0 12px;font-size:15px}dialog section{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}dialog ol{padding-left:20px;font-size:15px}dialog li{margin:6px 0}dialog a{color:var(--co)}
+dialog input:not([type=file]),dialog select{width:100%;min-height:46px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--fond);color:inherit}
+@media(max-width:899px){header{padding:10px 16px}header h1{font-size:20px}main{display:block;padding:0 12px}#chat,#chiffres{height:100%}#chiffres{padding-bottom:16px}body[data-vue=chat] #chiffres,body[data-vue=chiffres] #chat{display:none}
+nav{display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}nav button{flex:1;border:0;background:transparent;color:var(--mut)}nav [aria-pressed=true]{background:var(--co);color:var(--sur)}
+#hero{padding:20px 18px 14px}.filtre button{flex:1 1 40%;padding:8px 10px}.filtre button:first-child{flex-basis:100%}#corps section{padding:18px 16px}}
+@media(max-width:480px){.cles{grid-template-columns:1fr;gap:4px}.cles div{display:flex;justify-content:space-between;align-items:baseline}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-header{background:var(--co);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
-header h1{font-size:24px;margin-right:auto}header .gros{font-size:24px}
-nav{display:none;gap:8px;padding:10px 16px;background:var(--zone)}nav button{flex:1}nav [aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
-body{display:flex;flex-direction:column;height:100dvh}main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-#chat{display:flex;flex-direction:column;background:var(--zone);height:100%;min-height:0}
-#fil{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
-.m{max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere}.m.moi{align-self:flex-end;background:var(--co);color:#fff;padding:10px 14px;border-radius:10px 10px 2px 10px}
-.carte{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:normal;margin-top:10px}
-.l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.l small{grid-column:1/-1;color:var(--mut);font-size:14px}
-.al{color:var(--rouge);margin:10px 0 0;font-weight:500}.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.mv{margin:12px 0 4px;color:var(--mut);font-size:14px}
-#sug{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}#sug button{font-size:14px;padding:0 12px}
-form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line);align-items:flex-end}
-#txt{flex:1;resize:none;min-height:48px;max-height:160px;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-#chiffres{overflow-y:auto;padding:24px;height:100%}
-@media(max-width:899px){nav{display:flex}main{display:block}body[data-vue=chat] #chiffres,body[data-vue=chiffres] #chat{display:none}#chiffres{padding:20px 16px}header{padding:10px 16px;gap:2px 12px}header h1,header .gros{font-size:20px}header h1{width:100%}#fil{padding:16px}form{padding:12px 16px}#sug{padding:0 16px 12px}}
-</style>
-<header><h1>Mes finances</h1><div>Argent disponible</div><div class="gros num" id="dispo">…</div><button id="reg-b">Réglages</button></header>
-<nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Tableau de bord</button></nav>
+<header><h1>Mes finances</h1><button id="reg-b">Réglages</button></header>
 <main>
 <section id="chat" aria-label="Assistant">
 <div id="fil" aria-live="polite"></div>
 <div id="sug"></div>
 <form id="f"><textarea id="txt" rows="1" aria-label="Votre message" placeholder="Racontez ou demandez…"></textarea><button class="p" id="env">Envoyer</button></form>
 </section>
-<style>
-.tete{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tete h2{font-size:26px;margin-right:auto}.tete h2::first-letter{text-transform:uppercase}
-.filtre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.filtre [aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}tr.tot td{font-weight:600}
-.cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--zone);border-radius:8px}.cles div{padding:14px 16px}.cles .gros{font-size:clamp(17px,1.6vw,21px);margin-top:4px}
-#chiffres section{margin-top:34px}#chiffres section h2+*{margin-top:12px}
-.b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 8.5em;gap:3px 12px;align-items:center;padding:7px 0;font-size:15px}.b>.num{text-align:right}.b i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--rev);min-width:1px}.b i.d{background:var(--dep)}
-.neg{color:var(--rouge)}.cx{border-bottom:1px solid var(--line);padding:10px 0}.cx .l{border:0;padding:0}.cx .l:not(:first-child){color:var(--mut);padding-left:16px;font-size:15px}
-@media(max-width:480px){.cles{grid-template-columns:1fr}.cles div{display:flex;justify-content:space-between;padding:9px 14px}.cles .gros{margin:0}.b{grid-template-columns:minmax(0,1fr) auto}.b .bar{grid-column:1/-1;order:3}}
-</style>
 <section id="chiffres" aria-label="Tableau de bord"><p id="etat" class="mut">Chargement de vos données…</p>
-<div class="tete"><h2 id="mois"></h2><button id="prec" aria-label="Mois précédent">←</button><button id="suiv" aria-label="Mois suivant">→</button></div>
-<div class="filtre" id="filtre" role="group" aria-label="Propriétaire" hidden></div>
+<div id="hero"><div>Argent disponible</div><div class="gros num" id="dispo">…</div><div class="bande" id="bande" aria-hidden="true"></div><div class="filtre" id="filtre" role="group" aria-label="Propriétaire" hidden></div></div>
+<div class="tete"><h2 id="mois"></h2><button id="prec" aria-label="Mois précédent">‹</button><button id="suiv" aria-label="Mois suivant">›</button></div>
 <div id="corps"></div>
 <section id="gs" hidden><h2>Tableau Google Sheets</h2><p id="gs-t"></p>
 <form id="gs-f" style="padding:0;border:0"><input id="gs-u" aria-label="Lien du tableau Google Sheets" placeholder="Collez le lien d'un tableau vide" style="flex:1;min-height:44px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 12px"><button class="p">Relier</button></form>
-<div class="act" id="gs-a"><a id="gs-l" target="_blank" rel="noopener" style="color:var(--lien);align-self:center">Ouvrir le tableau</a><button id="gs-m">Mettre à jour maintenant</button></div></section></section>
+<div class="act" id="gs-a"><a id="gs-l" target="_blank" rel="noopener" style="color:var(--co);align-self:center">Ouvrir le tableau</a><button id="gs-m">Mettre à jour maintenant</button></div></section></section>
 </main>
-<style>
-#reg-b{background:transparent;color:#fff;border-color:#ffffff80}
-dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:460px;width:calc(100% - 32px);padding:20px}dialog::backdrop{background:#0008}
-dialog{max-height:calc(100dvh - 32px);overflow:auto}dialog ol{padding-left:20px;font-size:15px}dialog li{margin:6px 0}dialog input[type=password]{width:100%;min-height:44px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit}dialog p{margin:8px 0 14px;font-size:15px}
-</style>
+<nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Tableau de bord</button></nav>
 <dialog id="reg"><h2>Réglages</h2>
-<p><label for="cle">Clé API Mistral</label></p><input type="password" id="cle" autocomplete="off" placeholder="Collez votre clé">
-<p class="mut">Elle reste dans ce navigateur et n'est envoyée qu'à Mistral. Ne l'écrivez jamais dans le code sur GitHub. Vider le champ l'efface.</p>
-<div class="act"><button class="p" id="cle-ok">Enregistrer la clé</button></div>
-<h2 style="margin-top:24px">Google Sheets</h2><p id="gs-etat"></p>
-<div id="gs-non"><ol><li>Créez un tableau vide sur <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>.</li>
+<p><label for="moi-s">Sur cet appareil, « je » désigne</label></p><select id="moi-s"></select>
+<section><h2>Google Sheets</h2><p id="gs-etat"></p>
+<div id="gs-non"><p><label for="gs-lien">Collez votre lien privé</label></p><input type="password" id="gs-lien" autocomplete="off"><div class="act"><button class="p" id="gs-ok">Relier</button></div>
+<details><summary>Relier un nouveau tableau</summary><ol><li>Créez un tableau vide sur <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>.</li>
 <li>Ouvrez Extensions &gt; Apps Script, effacez tout, puis collez le script : <button id="gs-script">Copier le script</button></li>
 <li>Cliquez sur Déployer &gt; Nouveau déploiement, type « Application Web ». Exécuter en tant que : Moi. Accès : Tout le monde.</li>
-<li>Autorisez, puis copiez l'adresse qui finit par /exec et collez-la ici.</li></ol>
-<p><label for="gs-lien">Adresse du script, ou lien copié depuis un autre appareil</label></p><input type="password" id="gs-lien" autocomplete="off"><div class="act"><button class="p" id="gs-ok">Relier</button></div></div>
-<div id="gs-oui" class="act"><button id="gs-copie">Copier le lien pour un autre appareil</button><button id="gs-fin">Ne plus relier</button></div>
-<h2 style="margin-top:24px">Sauvegarde</h2><p class="mut">Une copie complète, à garder en lieu sûr. Sans Google Sheets, vos données sont seulement dans ce navigateur.</p>
-<div class="act"><button id="exp">Exporter</button><button id="imp">Importer</button><button id="fer">Fermer</button></div><input type="file" id="fic" accept=".json,application/json" hidden><p id="reg-m" role="status"></p></dialog>
+<li>Autorisez, puis copiez l'adresse qui finit par /exec et collez-la ci-dessus.</li></ol></details></div>
+<div id="gs-oui"><p><label for="inv">Lien privé pour</label></p><select id="inv"></select><p class="mut">La personne qui l'ouvre voit et modifie toutes les finances, et utilise la même clé IA.</p><div class="act"><button class="p" id="gs-copie">Copier son lien</button><button id="gs-fin">Ne plus relier</button></div></div></section>
+<section><h2>Assistant</h2><p><label for="cle">Clé API Mistral</label></p><input type="password" id="cle" autocomplete="off" placeholder="Collez votre clé">
+<p class="mut">Elle reste dans ce navigateur et n'est envoyée qu'à Mistral. Ne l'écrivez jamais dans le code sur GitHub. Vider le champ l'efface.</p><button id="cle-ok">Enregistrer la clé</button></section>
+<section><h2>Sauvegarde</h2><p class="mut">Une copie complète, à garder en lieu sûr. Sans Google Sheets, vos données sont seulement dans ce navigateur.</p>
+<div class="act"><button id="exp">Exporter</button><button id="imp">Importer</button></div><input type="file" id="fic" accept=".json,application/json" hidden></section>
+<p id="reg-m" role="status"></p><button id="fer">Fermer</button></dialog>
+<dialog id="acc"><h2>Ouvrir ces finances sur cet appareil ?</h2><p id="acc-t"></p><p class="mut">Continuez seulement si ce lien vient de quelqu'un que vous connaissez.</p><p id="acc-m" role="status"></p><div class="act"><button class="p" id="acc-ok">Continuer</button><button id="acc-non">Annuler</button></div></dialog>
 <script>
 {
 // Remplace les services de claude.ai : données dans ce navigateur, assistant par l'API Mistral avec la clé saisie dans Réglages.
 const MODELE = 'mistral-medium-latest', D = 'finances-donnees-v1', K = 'finances-cle-mistral', NOMS = ['personnes', 'caisses', 'emprunts', 'ops'], el = i => document.getElementById(i), abonnes = {};
-const G = 'finances-sheets', GS = 'finances-sheets-secret', SCRIPT = "// Script de la page « Mes finances ». Ne partagez pas le code secret ci-dessous.\nconst SECRET = '__SECRET__';\nconst LISIBLES = ['Opérations', 'Caisses', 'Emprunts', 'Résumé'];\nfunction doPost(e) {\n  const rep = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n  const q = JSON.parse(e.postData.contents);\n  if (q.secret !== SECRET) return rep({ erreur: 'secret' });\n  const verrou = LockService.getScriptLock();\n  if (!verrou.tryLock(20000)) return rep({ erreur: 'occupe' });\n  try {\n    const f = SpreadsheetApp.getActiveSpreadsheet(), P = PropertiesService.getScriptProperties();\n    let rev = Number(P.getProperty('rev') || 0), s = f.getSheetByName('_donnees');\n    if (!s) { s = f.insertSheet('_donnees'); s.hideSheet(); }\n    if (q.donnees) {\n      if (q.rev !== rev) return rep({ erreur: 'conflit' });\n      const l = [];\n      for (const c in q.donnees) for (const id in q.donnees[c]) l.push([c, id, JSON.stringify(q.donnees[c][id])]);\n      // Le numéro change avant l'écriture : une écriture interrompue ne peut pas passer pour l'ancienne version.\n      P.setProperty('rev', String(++rev));\n      remplir(s, l, 3);\n      for (const n of LISIBLES) if (q.onglets[n]) { const o = f.getSheetByName(n) || f.insertSheet(n); remplir(o, q.onglets[n], q.onglets[n][0].length); o.setFrozenRows(1); }\n      SpreadsheetApp.flush();\n    }\n    const donnees = { personnes: {}, caisses: {}, emprunts: {}, ops: {} };\n    if (s.getLastRow()) for (const [c, id, j] of s.getRange(1, 1, s.getLastRow(), 3).getValues()) if (donnees[c]) donnees[c][id] = JSON.parse(j);\n    return rep({ rev, donnees });\n  } finally { verrou.releaseLock(); }\n}\nfunction remplir(s, lignes, larg) {\n  const avant = s.getLastRow();\n  // L'apostrophe force le texte : une description qui commence par « = » ne devient pas une formule.\n  if (lignes.length) s.getRange(1, 1, lignes.length, larg).setValues(lignes.map(l => l.map(v => typeof v === 'string' && v ? \"'\" + v : v)));\n  if (avant > lignes.length) s.getRange(lignes.length + 1, 1, avant - lignes.length, Math.max(larg, s.getLastColumn())).clearContent();\n}\n";
+const G = 'finances-sheets', M = 'finances-moi', GS = 'finances-sheets-secret', SCRIPT = "// Script de la page « Mes finances ». Ne partagez pas le code secret ci-dessous.\nconst SECRET = '__SECRET__';\nconst LISIBLES = ['Opérations', 'Caisses', 'Emprunts', 'Résumé'];\nfunction doPost(e) {\n  const rep = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n  const q = JSON.parse(e.postData.contents);\n  if (q.secret !== SECRET) return rep({ erreur: 'secret' });\n  const verrou = LockService.getScriptLock();\n  if (!verrou.tryLock(20000)) return rep({ erreur: 'occupe' });\n  try {\n    const f = SpreadsheetApp.getActiveSpreadsheet(), P = PropertiesService.getScriptProperties();\n    let rev = Number(P.getProperty('rev') || 0), s = f.getSheetByName('_donnees');\n    if (!s) { s = f.insertSheet('_donnees'); s.hideSheet(); }\n    if (q.donnees) {\n      if (q.rev !== rev) return rep({ erreur: 'conflit' });\n      const l = [];\n      for (const c in q.donnees) for (const id in q.donnees[c]) l.push([c, id, JSON.stringify(q.donnees[c][id])]);\n      // Le numéro change avant l'écriture : une écriture interrompue ne peut pas passer pour l'ancienne version.\n      P.setProperty('rev', String(++rev));\n      remplir(s, l, 3);\n      for (const n of LISIBLES) if (q.onglets[n]) { const o = f.getSheetByName(n) || f.insertSheet(n); remplir(o, q.onglets[n], q.onglets[n][0].length); o.setFrozenRows(1); }\n      SpreadsheetApp.flush();\n    }\n    const donnees = { personnes: {}, caisses: {}, emprunts: {}, ops: {} };\n    if (s.getLastRow()) for (const [c, id, j] of s.getRange(1, 1, s.getLastRow(), 3).getValues()) if (donnees[c]) donnees[c][id] = JSON.parse(j);\n    return rep({ rev, donnees });\n  } finally { verrou.releaseLock(); }\n}\nfunction remplir(s, lignes, larg) {\n  const avant = s.getLastRow();\n  // L'apostrophe force le texte : une description qui commence par « = » ne devient pas une formule.\n  if (lignes.length) s.getRange(1, 1, lignes.length, larg).setValues(lignes.map(l => l.map(v => typeof v === 'string' && v ? \"'\" + v : v)));\n  if (avant > lignes.length) s.getRange(lignes.length + 1, 1, avant - lignes.length, Math.max(larg, s.getLastColumn())).clearContent();\n}\n";
 const lire = () => JSON.parse(localStorage.getItem(D)) ?? { personnes: { moi: { nom: 'Moi', cree: 1 }, frere: { nom: 'Mon frère', cree: 2 } }, caisses: {}, emprunts: {}, ops: {} };
 const lien = () => localStorage.getItem(G);
 const prevenir = (fromCache = false) => { const d = lire(); for (const c in abonnes) abonnes[c]({ docs: Object.entries(d[c]).map(([id, x]) => ({ id, data: () => x })), metadata: { fromCache } }); };
@@ -125,33 +130,44 @@ const sample = { async json(messages, { signal }) {
 window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : null };
 addEventListener('storage', e => { if (e.key === D) prevenir(); if (e.key === G) location.reload(); });
 const dire = t => { el('reg-m').textContent = t; };
-const afficherLien = () => { const l = !!lien(); el('gs-non').hidden = l; el('gs-oui').hidden = !l; el('gs-etat').textContent = l ? 'Relié : chaque opération validée est écrite dans votre tableau.' : 'Reliez un tableau : vos données y seront écrites toutes seules et vous suivront sur vos appareils.'; };
+const afficherLien = () => { const l = !!lien(); el('gs-non').hidden = l; el('gs-oui').hidden = !l; el('gs-etat').textContent = l ? 'Relié : chaque opération validée est écrite dans votre tableau.' : 'Pas encore relié. Une fois relié, vos données s\'écrivent dans le tableau et vous suivent sur vos appareils.'; };
 const copier = async (t, ok) => { try { await navigator.clipboard.writeText(t); dire(ok); } catch { dire('Copie refusée par le navigateur.'); } };
 el('gs-script').onclick = () => { let k = localStorage.getItem(GS); if (!k) localStorage.setItem(GS, k = crypto.randomUUID() + crypto.randomUUID()); copier(SCRIPT.replace('__SECRET__', k), 'Script copié.'); };
-el('gs-copie').onclick = () => copier(location.origin + location.pathname + '#lien=' + encodeURIComponent(lien()) + (localStorage.getItem(K) ? '&cle=' + encodeURIComponent(localStorage.getItem(K)) : ''), 'Lien copié. Il donne accès à vos finances : ne le partagez avec personne.');
+el('gs-copie').onclick = () => copier(location.origin + location.pathname + '#lien=' + encodeURIComponent(lien()) + (localStorage.getItem(K) ? '&cle=' + encodeURIComponent(localStorage.getItem(K)) : '') + '&moi=' + encodeURIComponent(el('inv').value), 'Lien copié. Envoyez-le seulement à cette personne.');
 el('gs-fin').onclick = () => { localStorage.removeItem(G); rev = null; afficherLien(); prevenir(); dire('Le tableau n\'est plus relié. Une copie des données reste dans ce navigateur.'); };
-// Le lien privé porte l'adresse du tableau et, au besoin, la clé Mistral.
-const deplier = t => { const m = t.match(/#lien=([^&]*)(?:&cle=(.*))?$/); if (m?.[2]) el('cle').value = decodeURIComponent(m[2]); return decodeURIComponent(m ? m[1] : t); };
-el('gs-ok').onclick = async () => {
-  let l = deplier(el('gs-lien').value.trim()); if (!l.includes('#')) l += '#' + (localStorage.getItem(GS) ?? '');
-  if (!/^https:\/\/script\.google\.com\/[^#\s]+\/exec#[\w-]{30,}$/.test(l)) return dire('Il faut l\'adresse qui commence par https://script.google.com et finit par /exec, après avoir copié le script avec le bouton.');
-  el('gs-ok').disabled = true; dire('Connexion…');
+// Le lien privé porte l'adresse du tableau et, au besoin, la clé Mistral et le propriétaire qui l'ouvre.
+const deplier = t => { const i = t.indexOf('#lien='); if (i < 0) return { l: t }; const q = new URLSearchParams(t.slice(i + 1)); return { l: q.get('lien'), cle: q.get('cle'), moi: q.get('moi') }; };
+const aDesDonnees = d => NOMS.slice(1).some(c => Object.keys(d[c]).length);
+async function relier({ l, cle, moi }, dire) {
+  if (!l.includes('#')) l += '#' + (localStorage.getItem(GS) ?? '');
+  if (!/^https:\/\/script\.google\.com\/[^#\s]+\/exec#[\w-]{30,}$/.test(l)) return dire('Ce lien est incomplet. Copiez-le en entier, puis réessayez.');
+  dire('Connexion…');
   try {
-    const r = await appeler(l, {}), distant = NOMS.some(c => Object.keys(r.donnees[c]).length), d = lire(), local = NOMS.slice(1).some(c => Object.keys(d[c]).length);
-    if (distant && local && !confirm('Ce tableau contient déjà des données. Elles vont remplacer celles de ce navigateur. Continuer ?')) return dire('Rien n\'a changé.');
-    if (distant) { rev = r.rev; garderLocal(r.donnees); } else { const e = await appeler(l, { rev: r.rev, donnees: d, onglets: tableau(d) }); rev = e.rev; garderLocal(e.donnees); }
-    localStorage.setItem(G, l); if (el('cle').value.trim()) localStorage.setItem(K, el('cle').value.trim()); el('gs-lien').value = ''; afficherLien(); dire('Tableau relié.');
-  } catch (e) { dire(e.code === 'secret' ? 'Le code secret ne correspond pas : recopiez le script, puis déployez de nouveau.' : 'Tableau injoignable. Vérifiez l\'adresse et l\'accès « Tout le monde ».'); }
-  finally { el('gs-ok').disabled = false; }
-};
-el('reg-b').onclick = () => { afficherLien(); el('cle').value = localStorage.getItem(K) ?? ''; dire(''); el('reg').showModal(); };
-// Lien privé : la partie après # n'est jamais envoyée à GitHub. Le clic sur Relier reste demandé, pour qu'un lien piégé ne détourne pas les données.
+    if (l !== lien()) {
+      const r = await appeler(l, {}), d = lire(), local = aDesDonnees(d), distant = aDesDonnees(r.donnees);
+      if (distant && local && !confirm('Ce tableau contient déjà des données. Elles vont remplacer celles de ce navigateur. Continuer ?')) return dire('Rien n\'a changé.');
+      // Un tableau qui n'a que des noms ne doit pas effacer les caisses de ce navigateur.
+      if (distant || (!local && Object.keys(r.donnees.personnes).length)) { rev = r.rev; garderLocal(r.donnees); } else { const e = await appeler(l, { rev: r.rev, donnees: d, onglets: tableau(d) }); rev = e.rev; garderLocal(e.donnees); }
+      localStorage.setItem(G, l);
+    }
+    if (cle) localStorage.setItem(K, cle); if (moi) localStorage.setItem(M, moi);
+    prevenir(); afficherLien(); dire('Tableau relié.'); return true;
+  } catch (e) { dire(e.code === 'secret' ? 'Le code secret ne correspond pas : demandez un nouveau lien.' : 'Tableau injoignable. Vérifiez la connexion, puis réessayez.'); }
+}
+el('gs-ok').onclick = async () => { el('gs-ok').disabled = true; const x = deplier(el('gs-lien').value.trim()); if (await relier({ ...x, cle: x.cle || el('cle').value.trim() }, dire)) { el('gs-lien').value = ''; el('cle').value = localStorage.getItem(K) ?? ''; } el('gs-ok').disabled = false; };
+const choix = () => { const d = lire().personnes, m = localStorage.getItem(M) || 'moi', o = vuPar(Object.entries(d).map(([id, x]) => ({ id, ...x })), m).sort((a, b) => a.cree - b.cree); for (const i of ['moi-s', 'inv']) el(i).replaceChildren(...o.map(p => new Option(p.nom, p.id, false, i === 'inv' ? p.id !== m && p === o.find(x => x.id !== m) : p.id === m))); };
+el('moi-s').onchange = () => { localStorage.setItem(M, el('moi-s').value); prevenir(!!lien() && rev === null); choix(); dire('C\'est noté.'); };
+el('reg-b').onclick = () => { afficherLien(); choix(); el('cle').value = localStorage.getItem(K) ?? ''; dire(''); el('reg').showModal(); };
+// La partie après # n'est jamais envoyée à GitHub. Un clic reste demandé, pour qu'un lien piégé ne détourne pas les données.
+let invite = null;
 const lienPrive = () => {
   const h = location.hash; if (!h.startsWith('#lien=')) return;
-  history.replaceState(null, '', location.pathname); if (lien() && !h.includes('&cle=')) return;
-  el('reg').close(); el('reg-b').onclick(); el('gs-lien').value = deplier(h);
-  if (lien()) { el('cle-ok').focus(); dire('Votre clé est prête : cliquez sur Enregistrer la clé.'); } else { el('gs-ok').focus(); dire('Tout est prêt : cliquez sur Relier.'); }
+  history.replaceState(null, '', location.pathname); invite = deplier(h);
+  el('acc-t').textContent = (invite.moi && invite.moi !== 'moi' ? 'Vous aurez votre propre « je » : ce que vous racontez sera compté à votre nom. ' : '') + 'Vous verrez le tableau de bord partagé et vous pourrez parler à l\'assistant.';
+  el('acc-m').textContent = ''; el('reg').close(); if (!el('acc').open) el('acc').showModal();
 };
+el('acc-ok').onclick = async () => { el('acc-ok').disabled = true; if (await relier(invite, t => { el('acc-m').textContent = t; })) el('acc').close(); el('acc-ok').disabled = false; };
+el('acc-non').onclick = () => el('acc').close();
 addEventListener('hashchange', lienPrive); lienPrive();
 el('fer').onclick = () => el('reg').close();
 el('cle-ok').onclick = () => { const v = el('cle').value.trim(); v ? localStorage.setItem(K, v) : localStorage.removeItem(K); dire(v ? 'Clé enregistrée.' : 'Clé effacée.'); };
@@ -180,6 +196,8 @@ const categories = st => [...new Set([...CATS, ...CATS_REV, ...st.ops.map(o => o
 const trouverCat = (st, x) => categories(st).find(c => cleCat(c) === cleCat(x));
 const lireCat = (st, x) => vide(x) ? err('Il manque la catégorie.') : trouverCat(st, x) ?? String(x).trim().replace(/^./, l => l.toUpperCase()).slice(0, 40);
 const parNom = (l, n) => l.find(x => norm(x.nom) === norm(n));
+// « Moi » et « Mon frère », les noms de départ, sont écrits du point de vue du créateur : chaque appareil les lit du sien.
+const vuPar = (l, moi) => moi === 'moi' ? l : l.map(p => p.id === 'moi' && norm(p.nom) === 'moi' ? { ...p, nom: moi === 'frere' ? 'Mon frère' : 'Propriétaire principal' } : p.id === 'frere' && norm(p.nom) === 'mon frere' ? { ...p, nom: moi === 'frere' ? 'Moi' : 'Frère du principal' } : p);
 const parId = (l, id) => l.find(x => x.id === id);
 const nomDe = (l, id) => parId(l, id)?.nom ?? '?';
 const err = m => { throw new Error(m); };
@@ -347,9 +365,9 @@ function rapport(st, q) {
     lignes: cle ? Object.entries(g).sort(q.grouper_par === 'mois' ? (a, b) => a[0] < b[0] ? -1 : 1 : (a, b) => b[1] - a[1]).map(([nom, montant]) => ({ nom, montant })) : ops.slice(0, 50).map(o => ({ nom: `${o.date} · ${decrireOp(st, o).detail}`, montant: o.montant })) };
 }
 
-function contexte(st, auj) {
+function contexte(st, auj, moi) {
   const s = soldes(st), b = bilan(st, auj.slice(0, 7)), P = id => nomDe(st.personnes, id);
-  return [`Aujourd'hui : ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${st.personnes[0]?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`,
+  return [`Aujourd'hui : ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${(parId(st.personnes, moi) ?? st.personnes[0])?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`,
     `Caisses (solde actuel par propriétaire) :\n${st.caisses.map(c => `- ${c.nom} : ` + st.personnes.filter(p => c.parts.some(x => x.qui === p.id) || s[c.id + '|' + p.id]).map(p => `${p.nom} ${fmt(s[c.id + '|' + p.id] || 0)}`).join(', ')).join('\n') || 'aucune'}`,
     `Emprunts :\n${st.emprunts.map(e => `- id=${e.id} « ${e.nom} » : ${P(e.emprunteur)} doit à ${nomPreteur(st, e)}, montant ${fmt(e.montant)}, reste ${fmt(reste(st, e))}, échéance ${e.echeance ?? 'aucune'}`).join('\n') || 'aucun'}`,
     `Mois en cours : revenus ${fmt(b.revenus)}, dépenses ${fmt(b.depenses)}, argent disponible ${fmt(b.disponible)}, reste à rembourser ${fmt(b.dettes)}\n${b.qui.map(q => `- ${q.nom} : revenus ${fmt(q.revenus)}, dépenses ${fmt(q.depenses)}, en caisse ${fmt(q.caisse)}, doit ${fmt(q.doit)}, on lui doit ${fmt(q.du)}`).join('\n')}`,
@@ -378,7 +396,7 @@ function requetesSheets(tabs, existants) {
   }
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { categories, onglets, requetesSheets, plan, soldes, bilan, rapport, reste, contexte, moisDe, fmt, norm };
+if (typeof module !== 'undefined') module.exports = { vuPar, categories, onglets, requetesSheets, plan, soldes, bilan, rapport, reste, contexte, moisDe, fmt, norm };
 </script>
 <script>
 {
@@ -390,6 +408,9 @@ const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !A
 const COLS = ['personnes', 'caisses', 'emprunts', 'ops'], CLE = 'finances-chat-v1';
 const st = Object.fromEntries(COLS.map(c => [c, []])), charge = new Set();
 let db = null, sample = null, sampleVu = Promise.resolve(), occupe = null, mois = jour().slice(0, 7), qui = '', fil = [];
+// « Je » = le propriétaire de cet appareil, fixé par le lien privé ou dans Réglages.
+const moi = () => { try { return localStorage.getItem('finances-moi') || 'moi'; } catch { return 'moi'; } };
+const COUL = ['#e0487f', '#3f86f2', '#f0ae1c', '#1fa487', '#8b7a96'], coul = id => COUL[Math.min(4, Math.max(0, st.personnes.findIndex(p => p.id === id)))];
 try { const s = JSON.parse(localStorage.getItem(CLE) || '{}'); fil = Array.isArray(s.fil) ? s.fil : []; $('txt').value = s.brouillon || ''; } catch {}
 const garder = () => { fil = fil.slice(-40); try { localStorage.setItem(CLE, JSON.stringify({ fil, brouillon: $('txt').value })); } catch {} };
 const pret = () => charge.size === COLS.length;
@@ -449,7 +470,7 @@ async function demander(texte) {
     if (!pret()) throw { code: 'donnees' };
     await sampleVu;
     if (!sample) throw { code: 'not_granted' };
-    const base = [{ role: 'user', content: REGLES + '\n\nDONNÉES ACTUELLES\n' + contexte(st, jour()) }, ...historique()];
+    const base = [{ role: 'user', content: REGLES + '\n\nDONNÉES ACTUELLES\n' + contexte(st, jour(), moi()) }, ...historique()];
     const opts = { cache: false, signal: occupe.signal };
     const lire = r => {
       const m = { role: 'assistant', texte: String(r?.message ?? '').trim() || 'Voici ce que je propose.' };
@@ -496,9 +517,9 @@ function carte(m, i) {
 }
 const tableRapport = r => `<div class="carte"><b>${esc(r.titre)}</b><div class="mut">${esc(r.periode)} · ${r.nombre} opération${r.nombre > 1 ? 's' : ''}</div><div class="gros num" style="font-size:24px;margin:8px 0">${fmt(r.total)}</div>${r.lignes.map(l => `<div class="l"><span>${esc(l.nom)}</span><span class="num">${fmt(l.montant)}</span></div>`).join('')}${r.nombre > 50 && r.lignes.length === 50 ? '<p class="mut">50 dernières opérations affichées, le total les compte toutes.</p>' : ''}</div>`;
 function dessinerFil() {
-  const neuf = pret() && !st.caisses.length;
+  const neuf = pret() && !st.caisses.length, je = st.personnes.find(p => p.id === moi())?.nom, note = je && je !== 'Moi' ? `Sur cet appareil, « je » désigne ${je}.\n\n` : '';
   const intro = neuf ? 'Bonjour ! Pour commencer, dites-moi en un message, même en vrac :\n• le nom des 4 propriétaires (vous compris)\n• vos caisses (Mvola, espèces, banque…) et combien chacun a dedans\n• les emprunts en cours : qui doit à qui, et combien il reste\n\nExemple : « Les propriétaires sont moi, Paul, Jean et la société X. Sur Mvola : moi 100 000, Paul 50 000. »\n\nS\'il manque une information, je vous la demande. Je montre tout avant de l\'enregistrer.' : 'Racontez-moi : qui, combien, quelle caisse, pour quoi. S\'il manque une information, je vous la demande. Je n\'enregistre rien sans votre validation.';
-  $('fil').innerHTML = `<div class="m">${esc(intro)}</div>` + fil.map((m, i) => `<div class="m ${m.role === 'user' ? 'moi' : ''}">${esc(m.texte)}${m.plan ? carte(m, i) : ''}${m.rapport ? tableRapport(m.rapport) : ''}</div>`).join('') + (occupe ? '<div class="m mut">Je réfléchis…</div>' : '');
+  $('fil').innerHTML = `<div class="m">${esc(note + intro)}</div>` + fil.map((m, i) => `<div class="m ${m.role === 'user' ? 'moi' : ''}">${esc(m.texte)}${m.plan ? carte(m, i) : ''}${m.rapport ? tableRapport(m.rapport) : ''}</div>`).join('') + (occupe ? '<div class="m mut">Je réfléchis…</div>' : '');
   $('env').textContent = occupe ? 'Arrêter' : 'Envoyer'; $('env').classList.toggle('p', !occupe);
   $('sug').hidden = neuf || !!occupe || fil.length > 1;
   $('fil').scrollTop = 1e9;
@@ -511,32 +532,41 @@ $('txt').oninput = () => { taille(); garder(); };
 $('txt').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); if (!occupe) $('f').requestSubmit(); } };
 $('f').onsubmit = e => { e.preventDefault(); if (occupe) return occupe.abort(); const t = $('txt').value.trim(); if (!t) return; $('txt').value = ''; taille(); demander(t); };
 
+const court = n => n >= 1e6 ? (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
+// Chaque caisse se lit comme un tissage : une bande par propriétaire, large comme sa part.
+const bande = parts => parts.filter(p => p.v > 0).map(p => `<i style="flex:${p.v};background:${coul(p.id)}${qui && p.id !== qui ? ';opacity:.25' : ''}"></i>`).join('');
 function dessinerChiffres() {
   $('mois').textContent = joliMois(mois); $('suiv').disabled = mois >= jour().slice(0, 7);
   if (!pret()) return;
   if (!st.personnes.some(p => p.id === qui)) qui = '';
-  $('filtre').hidden = !st.caisses.length;
-  $('filtre').innerHTML = [{ id: '', nom: 'Tous' }, ...st.personnes].map(p => `<button data-q="${esc(p.id)}" aria-pressed="${p.id === qui}">${esc(p.nom)}</button>`).join('');
-  const b = bilan(st, mois, qui), s = soldes(st), P = id => esc(st.personnes.find(p => p.id === id)?.nom), n = v => `<span class="num ${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`;
-  $('dispo').textContent = fmt(bilan(st, mois).disponible);
-  if (!st.caisses.length) { $('corps').innerHTML = '<p>Vos chiffres apparaîtront ici dès que vous aurez décrit vos caisses à l\'assistant.</p>'; return; }
-  const six = [5, 4, 3, 2, 1, 0].map(i => { const m = moisDe(mois, -i); return { m, ...bilan(st, m, qui) }; }), mx = Math.max(1, ...six.flatMap(x => [x.revenus, x.depenses])), barres = (l, cl, vide) => { const mc = Math.max(1, ...l.map(c => c.montant)), t = l.reduce((a, c) => a + c.montant, 0); return l.map(c => `<div class="b"><span>${esc(c.nom)}</span><span class="bar"><i class="${cl}" style="width:${c.montant / mc * 100}%"></i></span><span class="num">${fmt(c.montant)}<br><small class="mut">${Math.round(c.montant / t * 100)} %</small></span></div>`).join('') || `<p class="mut">${vide}</p>`; };
-  const gens = qui ? st.personnes.filter(p => p.id === qui) : st.personnes, v = (c, p) => s[c + '|' + p] || 0, ligne = (nom, f, cl = '') => `<tr class="${cl}"><td>${nom}</td>${gens.map(p => `<td>${n(f(p.id))}</td>`).join('')}${qui ? '' : `<td><b>${n(gens.reduce((a, p) => a + f(p.id), 0))}</b></td>`}</tr>`;
+  const b = bilan(st, mois, qui), tous = bilan(st, mois), s = soldes(st), n = v => `<span class="num ${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`, point = id => `<span class="pt" style="background:${coul(id)}"></span>`;
+  $('dispo').textContent = fmt(tous.disponible);
+  $('filtre').hidden = $('bande').hidden = !st.caisses.length;
+  if (!st.caisses.length) { $('corps').innerHTML = '<section><h2>Vos caisses sont vides</h2><p>Dites à l\'assistant qui sont les propriétaires et combien chacun a dans chaque caisse. Le tableau de bord se remplit tout seul.</p><button class="p" data-chat>Décrire mes caisses</button></section>'; return; }
+  $('bande').innerHTML = bande(tous.qui.map(q => ({ id: q.id, v: q.caisse })));
+  const foyer = document.activeElement?.dataset?.q;
+  $('filtre').innerHTML = [{ id: '', nom: 'Tous', caisse: tous.disponible }, ...tous.qui].map(p => `<button data-q="${esc(p.id)}" aria-pressed="${p.id === qui}"><span>${p.id ? point(p.id) : ''}${esc(p.nom)}</span><small class="num">${fmt(p.caisse)}</small></button>`).join('');
+  if (foyer !== undefined) [...$('filtre').children].find(x => x.dataset.q === foyer)?.focus();
+  const barres = (l, cl, rien) => { const mc = Math.max(1, ...l.map(c => c.montant)), t = l.reduce((a, c) => a + c.montant, 0); return l.map(c => `<div class="b"><span>${esc(c.nom)} <span class="mut">${Math.round(c.montant / t * 100)} %</span></span><span class="num">${fmt(c.montant)}</span><span class="bar"><i class="${cl}" style="width:${c.montant / mc * 100}%"></i></span></div>`).join('') || `<p class="mut">${rien}</p>`; };
+  const six = [5, 4, 3, 2, 1, 0].map(i => { const m = moisDe(mois, -i); return { m, ...bilan(st, m, qui) }; }), mx = Math.max(1, ...six.flatMap(x => [x.revenus, x.depenses]));
   const ops = st.ops.filter(o => o.date.startsWith(mois) && (!qui || (o.pour ? o.pour === qui : [o.deQui, o.versQui].includes(qui)))).sort((x, y) => y.date.localeCompare(x.date) || y.cree - x.cree);
-  $('corps').innerHTML = `<div class="cles"><div>En caisse<p class="gros num ${b.disponible < 0 ? 'neg' : ''}" style="margin-bottom:0">${fmt(b.disponible)}</p></div><div>Revenus<p class="gros num" style="margin-bottom:0">${fmt(b.revenus)}</p></div><div>Dépenses<p class="gros num" style="margin-bottom:0">${fmt(b.depenses)}</p></div><div>Résultat<p class="gros num ${b.revenus < b.depenses ? 'neg' : ''}" style="margin-bottom:0">${fmt(b.revenus - b.depenses)}</p></div></div>
-  <section><h2>Caisses aujourd'hui</h2><div class="scroll"><table><thead><tr><th>Caisse</th>${gens.map(p => `<th>${esc(p.nom)}</th>`).join('')}${qui ? '' : '<th>Total</th>'}</tr></thead><tbody>${st.caisses.map(c => ligne(esc(c.nom), p => v(c.id, p))).join('')}${ligne('Total', p => st.caisses.reduce((a, c) => a + v(c.id, p), 0), 'tot')}</tbody></table></div></section>
-  <section><h2>Dépenses par catégorie</h2><div>${barres(b.categories, 'd', 'Aucune dépense ce mois-ci.')}</div></section>
-  <section><h2>Revenus par catégorie</h2><div>${barres(b.categoriesRevenus, '', 'Aucun revenu ce mois-ci.')}</div></section>
-  ${qui ? '' : `<section><h2>Par propriétaire</h2><div class="scroll"><table><thead><tr><th class="name">Qui</th><th>Revenus</th><th>Dépenses</th><th>En caisse</th><th>Doit</th><th>On lui doit</th></tr></thead><tbody>${b.qui.map(q => `<tr><td class="name">${esc(q.nom)}</td>${[q.revenus, q.depenses, q.caisse, q.doit, q.du].map(v => `<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
-  <section><h2>Six derniers mois</h2><div>${six.map(x => `<div class="b"><span>${esc(joliMois(x.m))}</span><span class="bar"><i style="width:${x.revenus / mx * 100}%"></i><i class="d" style="width:${x.depenses / mx * 100}%;margin-top:3px"></i></span><span class="num"><span style="color:var(--rev)">+ ${fmt(x.revenus)}</span><br><span style="color:var(--dep)">− ${fmt(x.depenses)}</span></span></div>`).join('')}</div></section>
-  <section><h2>Emprunts</h2><div>${st.emprunts.filter(e => !qui || [e.emprunteur, e.preteurId].includes(qui)).map(e => `<div class="l"><b>${esc(e.nom)}</b><b class="num">reste ${fmt(reste(st, e))}</b><small>${P(e.emprunteur)} doit à ${esc(e.preteurId ? st.personnes.find(p => p.id === e.preteurId)?.nom : e.preteurNom)} · emprunté ${fmt(e.montant)}${e.echeance ? ' · échéance ' + joli(e.echeance) : ''}</small></div>`).join('') || '<p class="mut">Aucun emprunt.</p>'}</div></section>
-  <section><h2>Transferts entre propriétaires</h2><div>${b.transferts.map(t => `<div class="l"><span>${esc(t.de)} → ${esc(t.vers)}</span><b class="num">${fmt(t.montant)}</b></div>`).join('') || '<p class="mut">Aucun transfert ce mois-ci.</p>'}</div></section>
-  <section><h2>Opérations du mois</h2><div>${ops.slice(0, 200).map(o => { const d = decrireOp(st, o); return `<div class="l"><b>${esc(d.titre)}</b><b class="num">${fmt(d.montant)}</b><small>${joli(d.date)} · ${esc(d.detail)}</small></div>`; }).join('') || '<p class="mut">Aucune opération ce mois-ci.</p>'}${ops.length > 200 ? '<p class="mut">200 dernières affichées.</p>' : ''}</div></section>`;
+  const P = id => esc(st.personnes.find(p => p.id === id)?.nom), emprunts = st.emprunts.filter(e => !qui || [e.emprunteur, e.preteurId].includes(qui));
+  const caisses = st.caisses.map(c => { const l = st.personnes.map(p => ({ id: p.id, nom: p.nom, v: s[c.id + '|' + p.id] || 0, a: c.parts.some(x => x.qui === p.id) })).filter(p => (p.a || p.v) && (!qui || p.id === qui)); return { nom: c.nom, l, t: l.reduce((a, p) => a + p.v, 0) }; }).filter(c => c.l.length);
+  $('corps').innerHTML = `<div class="cles"><div>Revenus<p class="gros num">${fmt(b.revenus)}</p></div><div>Dépenses<p class="gros num">${fmt(b.depenses)}</p></div><div>Résultat<p class="gros num ${b.revenus < b.depenses ? 'neg' : ''}">${fmt(b.revenus - b.depenses)}</p></div></div>
+  <section><h2>Caisses aujourd'hui</h2><div class="cx">${caisses.map(c => `<div><h3><span>${esc(c.nom)}</span>${n(c.t)}</h3><div class="bande" aria-hidden="true">${bande(c.l)}</div>${qui ? '' : c.l.map(p => `<p>${point(p.id)}${esc(p.nom)}${n(p.v)}</p>`).join('')}</div>`).join('') || '<p class="mut">Aucune caisse pour ce propriétaire.</p>'}</div></section>
+  <div class="duo"><section><h2>Dépenses par catégorie</h2>${barres(b.categories, 'd', 'Aucune dépense ce mois-ci.')}</section>
+  <section><h2>Revenus par catégorie</h2>${barres(b.categoriesRevenus, '', 'Aucun revenu ce mois-ci.')}</section></div>
+  <section><h2>Six derniers mois</h2><div class="lg"><span><span class="pt"></span>Revenus</span><span><span class="pt d"></span>Dépenses</span></div><div class="mois">${six.map(x => `<span title="Revenus ${fmt(x.revenus)}, dépenses ${fmt(x.depenses)}"><div><i style="height:${x.revenus / mx * 100}%"></i><i class="d" style="height:${x.depenses / mx * 100}%"></i></div>${new Date(x.m + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'short' })}<br><span class="num">+${court(x.revenus)}</span><br><span class="num mut">−${court(x.depenses)}</span></span>`).join('')}</div></section>
+  ${qui ? '' : `<section><h2>Par propriétaire</h2><div class="scroll"><table><thead><tr><th>Qui</th><th>Revenus</th><th>Dépenses</th><th>Doit</th><th>On lui doit</th></tr></thead><tbody>${tous.qui.map(q => `<tr><td>${point(q.id)} ${esc(q.nom)}</td>${[q.revenus, q.depenses, q.doit, q.du].map(v => `<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+  <div class="duo"><section><h2>Emprunts</h2>${emprunts.map(e => `<div class="l"><b>${esc(e.nom)}</b><b class="num">reste ${fmt(reste(st, e))}</b><small>${P(e.emprunteur)} doit à ${e.preteurId ? P(e.preteurId) : esc(e.preteurNom)}, emprunté ${fmt(e.montant)}${e.echeance ? ', échéance ' + joli(e.echeance) : ''}</small></div>`).join('') || '<p class="mut">Aucun emprunt.</p>'}</section>
+  <section><h2>Transferts entre propriétaires</h2>${b.transferts.map(t => `<div class="l"><span>${esc(t.de)} → ${esc(t.vers)}</span><b class="num">${fmt(t.montant)}</b></div>`).join('') || '<p class="mut">Aucun transfert ce mois-ci.</p>'}</section></div>
+  <section><h2>Opérations du mois</h2>${ops.slice(0, 200).map(o => { const d = decrireOp(st, o); return `<div class="op">${point(o.pour ?? o.deQui)}<b>${esc(o.categorie && o.categorie !== o.type ? o.categorie : o.type)}${o.pour ? ` <span class="mut" style="font-weight:400">${P(o.pour)}</span>` : ''}</b><b class="num">${o.type === 'Revenu' ? '+' : o.type === 'Dépense' ? '−' : ''}${fmt(d.montant)}</b><small>${joli(d.date)}, ${esc([d.detail.split(' · ')[0], o.description].filter(Boolean).join(', '))}</small></div>`; }).join('') || '<p class="mut">Aucune opération ce mois-ci.</p>'}${ops.length > 200 ? '<p class="mut">200 dernières affichées.</p>' : ''}</section>`;
 }
 const vue = v => { document.body.dataset.vue = v; for (const x of ['chat', 'chiffres']) $('v-' + x).setAttribute('aria-pressed', x === v); if (v === 'chat') $('fil').scrollTop = 1e9; };
 $('v-chat').onclick = () => vue('chat'); $('v-chiffres').onclick = () => vue('chiffres');
 $('prec').onclick = () => { mois = moisDe(mois, -1); dessinerChiffres(); }; $('suiv').onclick = () => { mois = moisDe(mois, 1); dessinerChiffres(); };
-$('filtre').onclick = e => { if (e.target.dataset.q === undefined) return; qui = e.target.dataset.q; dessinerChiffres(); };
+$('filtre').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; qui = b.dataset.q; b.focus(); dessinerChiffres(); };
+$('corps').onclick = e => { if (e.target.dataset.chat !== undefined) { vue('chat'); $('txt').focus(); } };
 vue('chat'); taille(); dessinerFil(); dessinerChiffres();
 
 // Google Sheets : une copie lisible. Les données de référence restent dans la page.
@@ -582,9 +612,10 @@ const panne = t => { $('etat').hidden = !t; $('etat').textContent = t; };
   db.doc('config/sheets').onSnapshot(s => { const id = s.data()?.id; lienGs = /^[\w-]{20,}$/.test(id) ? id : null; if (lienGs && !$('gs-t').textContent.startsWith('Tableau à jour')) etatGs('Chaque opération validée est copiée dans votre tableau.'); dessinerGs(); }, () => {});
   for (const c of COLS) db.collection(c).onSnapshot(s => {
     st[c] = s.docs.map(d => ({ id: d.id, ...structuredClone(d.data()) })).sort((a, b) => (a.cree || 0) - (b.cree || 0));
+    if (c === 'personnes') st[c] = vuPar(st[c], moi());
     if (!s.metadata.fromCache) charge.add(c);
     if (pret()) { clearTimeout(t); panne(''); }
-    const etaitNeuf = $('fil').dataset.n !== String(st.caisses.length) + pret(); if (etaitNeuf && !occupe) { $('fil').dataset.n = String(st.caisses.length) + pret(); dessinerFil(); }
+    const cle = [st.caisses.length, pret(), moi(), ...st.personnes.map(p => p.nom)].join('|'); if ($('fil').dataset.n !== cle && !occupe) { $('fil').dataset.n = cle; dessinerFil(); }
     dessinerChiffres();
   }, () => { clearTimeout(t); panne('La connexion à vos données est coupée. Rechargez la page.'); });
 })();
