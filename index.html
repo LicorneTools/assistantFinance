@@ -37,7 +37,7 @@ form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line
 @media(max-width:899px){nav{display:flex}main{display:block}body[data-vue=chat] #chiffres,body[data-vue=chiffres] #chat{display:none}#chiffres{padding:20px 16px}header{padding:10px 16px;gap:2px 12px}header h1,header .gros{font-size:20px}header h1{width:100%}#fil{padding:16px}form{padding:12px 16px}#sug{padding:0 16px 12px}}
 </style>
 <header><h1>Mes finances</h1><div>Argent disponible</div><div class="gros num" id="dispo">…</div><button id="reg-b">Réglages</button></header>
-<nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Mes chiffres</button></nav>
+<nav><button id="v-chat" aria-pressed="true">Assistant</button><button id="v-chiffres" aria-pressed="false">Tableau de bord</button></nav>
 <main>
 <section id="chat" aria-label="Assistant">
 <div id="fil" aria-live="polite"></div>
@@ -46,14 +46,16 @@ form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line
 </section>
 <style>
 .tete{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tete h2{font-size:26px;margin-right:auto}.tete h2::first-letter{text-transform:uppercase}
-.cles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--zone);border-radius:8px}.cles div{padding:14px 16px}.cles .gros{font-size:clamp(17px,2.2vw,24px);margin-top:4px}
+.filtre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.filtre [aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}tr.tot td{font-weight:600}
+.cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--zone);border-radius:8px}.cles div{padding:14px 16px}.cles .gros{font-size:clamp(17px,1.6vw,21px);margin-top:4px}
 #chiffres section{margin-top:34px}#chiffres section h2+*{margin-top:12px}
 .b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 8.5em;gap:3px 12px;align-items:center;padding:7px 0;font-size:15px}.b>.num{text-align:right}.b i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--rev);min-width:1px}.b i.d{background:var(--dep)}
 .neg{color:var(--rouge)}.cx{border-bottom:1px solid var(--line);padding:10px 0}.cx .l{border:0;padding:0}.cx .l:not(:first-child){color:var(--mut);padding-left:16px;font-size:15px}
 @media(max-width:480px){.cles{grid-template-columns:1fr}.cles div{display:flex;justify-content:space-between;padding:9px 14px}.cles .gros{margin:0}.b{grid-template-columns:minmax(0,1fr) auto}.b .bar{grid-column:1/-1;order:3}}
 </style>
-<section id="chiffres" aria-label="Mes chiffres"><p id="etat" class="mut">Chargement de vos données…</p>
+<section id="chiffres" aria-label="Tableau de bord"><p id="etat" class="mut">Chargement de vos données…</p>
 <div class="tete"><h2 id="mois"></h2><button id="prec" aria-label="Mois précédent">←</button><button id="suiv" aria-label="Mois suivant">→</button></div>
+<div class="filtre" id="filtre" role="group" aria-label="Propriétaire" hidden></div>
 <div id="corps"></div>
 <section id="gs" hidden><h2>Tableau Google Sheets</h2><p id="gs-t"></p>
 <form id="gs-f" style="padding:0;border:0"><input id="gs-u" aria-label="Lien du tableau Google Sheets" placeholder="Collez le lien d'un tableau vide" style="flex:1;min-height:44px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 12px"><button class="p">Relier</button></form>
@@ -168,9 +170,15 @@ el('fic').onchange = async e => {
 <script>
 // Moteur : aucun accès à la page ni au réseau. Claude propose, plan() vérifie, la page n'écrit qu'après validation.
 const TYPES = ['Revenu', 'Dépense', 'Transfert', 'Remboursement'];
-const CATS = ['Alimentation', 'Logement et loyer', 'Transport', 'Santé', 'Famille', 'Loisirs', 'Salaires', 'Fournitures et matériel', 'Factures et abonnements', 'Impôts et taxes', 'Autre'];
+const CATS = ['Charge fixe', 'Coût variable', 'Loisir', 'Copine', 'Alimentation', 'Transport', 'Santé', 'Famille', 'Salaires versés', 'Impôts et taxes', 'Autre'];
+const CATS_REV = ['Salaire', 'Vente', 'Prestation', 'Cadeau reçu', 'Autre revenu'];
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' Ar';
+// « Charges fixes » et « charge fixe » sont la même catégorie. Une catégorie nouvelle existe dès qu'une opération l'utilise.
+const cleCat = x => norm(x).replace(/s\b/g, '');
+const categories = st => [...new Set([...CATS, ...CATS_REV, ...st.ops.map(o => o.categorie).filter(Boolean)])];
+const trouverCat = (st, x) => categories(st).find(c => cleCat(c) === cleCat(x));
+const lireCat = (st, x) => vide(x) ? err('Il manque la catégorie.') : trouverCat(st, x) ?? String(x).trim().replace(/^./, l => l.toUpperCase()).slice(0, 40);
 const parNom = (l, n) => l.find(x => norm(x.nom) === norm(n));
 const parId = (l, id) => l.find(x => x.id === id);
 const nomDe = (l, id) => parId(l, id)?.nom ?? '?';
@@ -195,7 +203,7 @@ function lireMontant(m, zero) {
   if (!Number.isFinite(n) || n < 0 || (!zero && n === 0)) err(`Montant invalide ou manquant : ${m ?? 'vide'}`);
   return Math.round(n);
 }
-const personne = (st, n, role) => vide(n) ? err(`Il manque ${role}.`) : parNom(st.personnes, n) ?? err(`Personne ou société inconnue : ${n}`);
+const personne = (st, n, role) => vide(n) ? err(`Il manque ${role}.`) : parNom(st.personnes, n) ?? err(`Propriétaire inconnu : ${n}`);
 const caisse = (st, n, role) => vide(n) ? err(`Il manque ${role}.`) : parNom(st.caisses, n) ?? err(`Caisse inconnue : ${n}`);
 
 // À qui est l'argent dans cette caisse ? Une caisse commune a plusieurs parts.
@@ -212,8 +220,8 @@ function faireOp(st, a, id, auj, cree) {
   const o = { type, date: lireDate(a.date, auj), montant: lireMontant(a.montant), pour: null, deCaisse: null, deQui: null, versCaisse: null, versQui: null, categorie: null, emprunt: null, description: String(a.description ?? '').slice(0, 300), cree };
   const de = d => { const c = caisse(st, a.de_caisse, "la caisse d'où l'argent sort"); o.deCaisse = c.id; o.deQui = part(st, c, a.de_qui, d); };
   const vers = d => { const c = caisse(st, a.vers_caisse, "la caisse où l'argent entre"); o.versCaisse = c.id; o.versQui = part(st, c, a.vers_qui, d); };
-  if (type === 'Revenu') { o.pour = personne(st, a.pour, 'la personne qui reçoit').id; vers(o.pour); }
-  if (type === 'Dépense') { o.pour = personne(st, a.pour, 'la personne concernée').id; de(o.pour); o.categorie = CATS.find(c => norm(c) === norm(a.categorie)) ?? 'Autre'; }
+  if (type === 'Revenu') { o.pour = personne(st, a.pour, 'le propriétaire qui reçoit').id; const c = caisse(st, a.vers_caisse, "la caisse où l'argent entre"); o.versCaisse = c.id; o.versQui = vide(a.vers_qui) ? o.pour : part(st, c, a.vers_qui); o.categorie = lireCat(st, a.categorie); }
+  if (type === 'Dépense') { o.pour = personne(st, a.pour, 'le propriétaire concerné').id; de(o.pour); o.categorie = lireCat(st, a.categorie); }
   if (type === 'Transfert') { de(); vers(); if (o.deCaisse === o.versCaisse && o.deQui === o.versQui) err('Le départ et l\'arrivée du transfert sont identiques.'); }
   if (type === 'Remboursement') {
     const e = (vide(a.emprunt) ? null : parNom(st.emprunts, a.emprunt)) ?? err(`Emprunt inconnu : ${a.emprunt ?? 'non précisé'}`);
@@ -221,6 +229,7 @@ function faireOp(st, a, id, auj, cree) {
     o.emprunt = e.id; de(e.emprunteur);
     if (e.preteurId) vers(e.preteurId);
   }
+  o.categorie ??= type;
   return { id, ...o };
 }
 function faireEmprunt(st, a, id, auj, cree) {
@@ -248,7 +257,7 @@ const empruntEnNoms = (st, e) => ({ nom: e.nom, emprunteur: nomDe(st.personnes, 
 function decrireOp(st, o) {
   const c = (k, q) => { const x = parId(st.caisses, k); return x ? `${x.nom}${x.parts.length > 1 || !x.parts.some(p => p.qui === q) ? ` (part ${nomDe(st.personnes, q)})` : ''}` : null; };
   const de = c(o.deCaisse, o.deQui), vers = c(o.versCaisse, o.versQui);
-  return { titre: o.type + (o.pour ? ' · ' + nomDe(st.personnes, o.pour) : o.emprunt ? ' · ' + nomDe(st.emprunts, o.emprunt) : ''), montant: o.montant, date: o.date, detail: [de && vers ? `${de} → ${vers}` : de ? `de ${de}` : `vers ${vers}`, o.categorie, o.description].filter(Boolean).join(' · ') };
+  return { titre: o.type + (o.pour ? ' · ' + nomDe(st.personnes, o.pour) : o.emprunt ? ' · ' + nomDe(st.emprunts, o.emprunt) : ''), montant: o.montant, date: o.date, detail: [de && vers ? `${de} → ${vers}` : de ? `de ${de}` : `vers ${vers}`, o.categorie !== o.type && o.categorie, o.description].filter(Boolean).join(' · ') };
 }
 const decrireEmprunt = (st, e) => ({ titre: `Emprunt · ${e.nom}`, montant: e.montant, date: e.date, detail: [`${nomPreteur(st, e)} prête à ${nomDe(st.personnes, e.emprunteur)}`, e.deCaisse && `de ${nomDe(st.caisses, e.deCaisse)}`, e.versCaisse && `vers ${nomDe(st.caisses, e.versCaisse)}`, e.echeance && `échéance ${e.echeance}`].filter(Boolean).join(' · ') });
 
@@ -265,11 +274,12 @@ function plan(depart, actions, newId, auj, maintenant = 0) {
         const o = faireOp(st, a, id, auj, cree);
         if (st.ops.some(p => ['date', 'type', 'montant', 'deCaisse', 'versCaisse', 'pour'].every(k => p[k] === o[k]))) alertes.push(`Une opération identique existe déjà (${o.type.toLowerCase()} de ${fmt(o.montant)} le ${o.date}).`);
         if (o.date > auj) alertes.push(`La date ${o.date} est dans le futur.`);
+        if (o.categorie !== o.type && !trouverCat(st, o.categorie)) alertes.push(`« ${o.categorie} » est une nouvelle catégorie.`);
         maj('ops', o); lignes.push({ geste: 'Ajout', ...decrireOp(st, o) });
       } else if (a.action === 'ajouter_emprunt') {
         const e = faireEmprunt(st, a, id, auj, cree); maj('emprunts', e); lignes.push({ geste: 'Ajout', ...decrireEmprunt(st, e) });
       } else if (a.action === 'ajouter_personne') {
-        maj('personnes', { id, nom: nomLibre(st.personnes, a.nom), cree }); lignes.push({ geste: 'Ajout', titre: `Personne ou société · ${a.nom}`, detail: '' });
+        maj('personnes', { id, nom: nomLibre(st.personnes, a.nom), cree }); lignes.push({ geste: 'Ajout', titre: `Propriétaire · ${a.nom}`, detail: '' });
       } else if (a.action === 'ajouter_caisse') {
         const c = { id, nom: nomLibre(st.caisses, a.nom), parts: faireParts(st, a.parts), cree }; maj('caisses', c);
         lignes.push({ geste: 'Ajout', titre: `Caisse · ${c.nom}`, montant: c.parts.reduce((s, p) => s + p.montant, 0), detail: c.parts.map(p => `${nomDe(st.personnes, p.qui)} : ${fmt(p.montant)}`).join(' · ') });
@@ -280,7 +290,7 @@ function plan(depart, actions, newId, auj, maintenant = 0) {
       } else if (a.action === 'modifier' || a.action === 'supprimer') {
         const col = LISTE[a.cible] ?? err(`Élément inconnu : ${a.cible}`);
         const x = parId(st[col], a.id) ?? (a.nom ? parNom(st[col], a.nom) : null) ?? err('Élément introuvable.');
-        const dec = y => col === 'ops' ? decrireOp(st, y) : col === 'emprunts' ? decrireEmprunt(st, y) : { titre: `${col === 'caisses' ? 'Caisse' : 'Personne ou société'} · ${y.nom}`, detail: '' };
+        const dec = y => col === 'ops' ? decrireOp(st, y) : col === 'emprunts' ? decrireEmprunt(st, y) : { titre: `${col === 'caisses' ? 'Caisse' : 'Propriétaire'} · ${y.nom}`, detail: '' };
         const av = dec(x);
         if (a.action === 'supprimer') {
           if (col === 'emprunts' && st.ops.some(o => o.emprunt === x.id)) err('Cet emprunt a déjà des remboursements : supprimez-les d\'abord.');
@@ -315,19 +325,20 @@ function plan(depart, actions, newId, auj, maintenant = 0) {
 }
 
 const moisDe = (m, n) => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
-function bilan(st, mois) {
-  const ops = st.ops.filter(o => o.date.startsWith(mois)), somme = l => l.reduce((a, o) => a + o.montant, 0), s = soldes(st);
+// q : un seul propriétaire, ou rien pour tous.
+function bilan(st, mois, q) {
+  const tous = st.ops.filter(o => o.date.startsWith(mois)), ops = tous.filter(o => !q || (o.pour ? o.pour === q : [o.deQui, o.versQui].includes(q))), parCat = t => Object.entries(ops.filter(o => o.type === t).reduce((g, o) => { const k = o.categorie ?? 'Sans catégorie'; g[k] = (g[k] || 0) + o.montant; return g; }, {})).map(([nom, montant]) => ({ nom, montant })).sort((a, b) => b.montant - a.montant), somme = l => l.reduce((a, o) => a + o.montant, 0), s = soldes(st);
   return {
-    qui: st.personnes.map(p => ({ id: p.id, nom: p.nom, revenus: somme(ops.filter(o => o.type === 'Revenu' && o.pour === p.id)), depenses: somme(ops.filter(o => o.type === 'Dépense' && o.pour === p.id)),
+    qui: st.personnes.map(p => ({ id: p.id, nom: p.nom, revenus: somme(tous.filter(o => o.type === 'Revenu' && o.pour === p.id)), depenses: somme(tous.filter(o => o.type === 'Dépense' && o.pour === p.id)),
       caisse: Object.entries(s).filter(([k]) => k.endsWith('|' + p.id)).reduce((a, [, v]) => a + v, 0), doit: st.emprunts.filter(e => e.emprunteur === p.id).reduce((a, e) => a + reste(st, e), 0), du: st.emprunts.filter(e => e.preteurId === p.id).reduce((a, e) => a + reste(st, e), 0) })),
-    revenus: somme(ops.filter(o => o.type === 'Revenu')), depenses: somme(ops.filter(o => o.type === 'Dépense')), disponible: Object.values(s).reduce((a, v) => a + v, 0), dettes: st.emprunts.reduce((a, e) => a + reste(st, e), 0),
+    revenus: somme(ops.filter(o => o.type === 'Revenu')), depenses: somme(ops.filter(o => o.type === 'Dépense')), disponible: Object.entries(s).filter(([k]) => !q || k.endsWith('|' + q)).reduce((a, [, v]) => a + v, 0), dettes: st.emprunts.filter(e => !q || e.emprunteur === q).reduce((a, e) => a + reste(st, e), 0),
     transferts: Object.values(ops.filter(o => o.type === 'Transfert' && o.deQui !== o.versQui).reduce((r, o) => { const k = o.deQui + '|' + o.versQui; (r[k] ??= { de: nomDe(st.personnes, o.deQui), vers: nomDe(st.personnes, o.versQui), montant: 0 }).montant += o.montant; return r; }, {})),
-    categories: CATS.map(c => ({ nom: c, montant: somme(ops.filter(o => o.type === 'Dépense' && o.categorie === c)) })).filter(c => c.montant).sort((a, b) => b.montant - a.montant),
+    categories: parCat('Dépense'), categoriesRevenus: parCat('Revenu'),
   };
 }
 function rapport(st, q) {
   const type = TYPES.find(t => norm(t) === norm(q.type)) ?? 'Dépense', du = vide(q.du) ? '0000-01-01' : lireDate(q.du), au = vide(q.au) ? '9999-12-31' : lireDate(q.au);
-  const p = vide(q.pour) ? null : personne(st, q.pour), c = vide(q.caisse) ? null : caisse(st, q.caisse), k = vide(q.categorie) ? null : CATS.find(x => norm(x) === norm(q.categorie)) ?? err('Catégorie inconnue.');
+  const p = vide(q.pour) ? null : personne(st, q.pour), c = vide(q.caisse) ? null : caisse(st, q.caisse), k = vide(q.categorie) ? null : trouverCat(st, q.categorie) ?? err('Catégorie inconnue.');
   const ops = st.ops.filter(o => o.type === type && o.date >= du && o.date <= au && (!p || (o.pour ? o.pour === p.id : [o.deQui, o.versQui].includes(p.id))) && (!c || [o.deCaisse, o.versCaisse].includes(c.id)) && (!k || o.categorie === k)).sort((a, b) => a.date < b.date ? 1 : -1);
   const cle = { personne: o => nomDe(st.personnes, o.pour ?? o.deQui), categorie: o => o.categorie ?? 'Sans catégorie', mois: o => o.date.slice(0, 7), caisse: o => nomDe(st.caisses, o.deCaisse ?? o.versCaisse) }[q.grouper_par];
   const g = {}; if (cle) for (const o of ops) g[cle(o)] = (g[cle(o)] || 0) + o.montant;
@@ -338,7 +349,7 @@ function rapport(st, q) {
 
 function contexte(st, auj) {
   const s = soldes(st), b = bilan(st, auj.slice(0, 7)), P = id => nomDe(st.personnes, id);
-  return [`Aujourd'hui : ${auj}`, `Personnes et sociétés : ${st.personnes.map(p => p.nom).join(', ') || 'aucune'}`,
+  return [`Aujourd'hui : ${auj}`, `Propriétaires (${st.personnes.length} enregistrés, 4 attendus) : ${st.personnes.map(p => p.nom).join(', ') || 'aucun'}`, `Celui qui te parle (« moi », « je ») : ${st.personnes[0]?.nom ?? 'inconnu'}`, `Catégories : ${categories(st).join(', ')}`,
     `Caisses (solde actuel par propriétaire) :\n${st.caisses.map(c => `- ${c.nom} : ` + st.personnes.filter(p => c.parts.some(x => x.qui === p.id) || s[c.id + '|' + p.id]).map(p => `${p.nom} ${fmt(s[c.id + '|' + p.id] || 0)}`).join(', ')).join('\n') || 'aucune'}`,
     `Emprunts :\n${st.emprunts.map(e => `- id=${e.id} « ${e.nom} » : ${P(e.emprunteur)} doit à ${nomPreteur(st, e)}, montant ${fmt(e.montant)}, reste ${fmt(reste(st, e))}, échéance ${e.echeance ?? 'aucune'}`).join('\n') || 'aucun'}`,
     `Mois en cours : revenus ${fmt(b.revenus)}, dépenses ${fmt(b.depenses)}, argent disponible ${fmt(b.disponible)}, reste à rembourser ${fmt(b.dettes)}\n${b.qui.map(q => `- ${q.nom} : revenus ${fmt(q.revenus)}, dépenses ${fmt(q.depenses)}, en caisse ${fmt(q.caisse)}, doit ${fmt(q.doit)}, on lui doit ${fmt(q.du)}`).join('\n')}`,
@@ -367,7 +378,7 @@ function requetesSheets(tabs, existants) {
   }
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { onglets, requetesSheets, plan, soldes, bilan, rapport, reste, contexte, moisDe, fmt, norm };
+if (typeof module !== 'undefined') module.exports = { categories, onglets, requetesSheets, plan, soldes, bilan, rapport, reste, contexte, moisDe, fmt, norm };
 </script>
 <script>
 {
@@ -378,31 +389,34 @@ const joliMois = m => new Date(m + '-15T12:00:00').toLocaleDateString('fr-FR', {
 const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const COLS = ['personnes', 'caisses', 'emprunts', 'ops'], CLE = 'finances-chat-v1';
 const st = Object.fromEntries(COLS.map(c => [c, []])), charge = new Set();
-let db = null, sample = null, sampleVu = Promise.resolve(), occupe = null, mois = jour().slice(0, 7), fil = [];
+let db = null, sample = null, sampleVu = Promise.resolve(), occupe = null, mois = jour().slice(0, 7), qui = '', fil = [];
 try { const s = JSON.parse(localStorage.getItem(CLE) || '{}'); fil = Array.isArray(s.fil) ? s.fil : []; $('txt').value = s.brouillon || ''; } catch {}
 const garder = () => { fil = fil.slice(-40); try { localStorage.setItem(CLE, JSON.stringify({ fil, brouillon: $('txt').value })); } catch {} };
 const pret = () => charge.size === COLS.length;
 
-const REGLES = `Tu es l'assistant financier privé d'une personne à Madagascar. Elle te raconte ce qu'elle a fait avec son argent, celui de son frère et de leurs sociétés. Tu proposes des enregistrements ; la page les montre et n'enregistre qu'après sa validation par bouton. Ne dis donc jamais que c'est enregistré. « Moi / je » = la personne nommée « Moi ». Réponds en français simple et court. Montants en ariary, nombres entiers (« 2 millions » = 2000000, « 50k » = 50000). N'utilise pas de Markdown.
+const REGLES = `Tu es l'assistant financier privé d'une personne à Madagascar. Quatre propriétaires (personnes ou sociétés) gagnent et dépensent, et se partagent des caisses (Mvola, espèces, banque…). Dans chaque caisse, chacun garde son propre argent. La personne te raconte les mouvements. Tu proposes des enregistrements ; la page les montre et n'enregistre qu'après sa validation par bouton. Ne dis donc jamais que c'est enregistré. Réponds en français simple et court. Montants en ariary, nombres entiers (« 2 millions » = 2000000, « 50k » = 50000). N'utilise pas de Markdown.
 
 Réponds uniquement par un objet JSON : {"message": string, "actions": [..], "rapport": null ou {..}}
 
 ACTIONS (tableau vide s'il n'y a rien à enregistrer ou s'il manque une information) :
-- {"action":"ajouter_operation","type":"Revenu","date","montant","pour","vers_caisse","vers_qui","description"}
+- {"action":"ajouter_operation","type":"Revenu","date","montant","pour","vers_caisse","vers_qui","categorie","description"}
 - {"action":"ajouter_operation","type":"Dépense","date","montant","pour","de_caisse","de_qui","categorie","description"}
 - {"action":"ajouter_operation","type":"Transfert","date","montant","de_caisse","de_qui","vers_caisse","vers_qui","description"}
 - {"action":"ajouter_operation","type":"Remboursement","date","montant","emprunt":nom exact,"de_caisse","de_qui","vers_caisse" (seulement si le prêteur est une personne de la liste),"description"}
 - {"action":"ajouter_emprunt","nom","emprunteur","preteur","montant","date","echeance","vers_caisse","de_caisse"}
-- {"action":"ajouter_personne","nom"} (personne ou société)
+- {"action":"ajouter_personne","nom"} (un propriétaire : personne ou société)
 - {"action":"ajouter_caisse","nom","parts":[{"qui","montant" = argent présent maintenant}]}
 - {"action":"ajuster_solde","caisse","qui","montant" = vrai solde actuel} (uniquement si elle dit que le solde réel est différent)
 - {"action":"modifier","cible":"operation|emprunt|caisse|personne","id" ou "nom","champs":{champs changés, mêmes noms que ci-dessus}} (pour une caisse ou une personne, seul "nom" se modifie)
 - {"action":"supprimer","cible":"operation|emprunt|caisse|personne","id" ou "nom"}
-Dates AAAA-MM-JJ. Sans date : aujourd'hui. Catégories : ${CATS.join(', ')}.
+Dates AAAA-MM-JJ. Sans date : aujourd'hui. Pour renommer un propriétaire (« je m'appelle… ») : modifier, cible personne.
 
 RÈGLES :
 - "pour" = la personne ou société concernée. "de_qui"/"vers_qui" = à qui est l'argent dans la caisse. Une caisse commune a plusieurs parts et chacun a son argent : pour elle, précise toujours de_qui/vers_qui. Si on ne sait pas à qui est l'argent, demande.
-- Il manque un montant, une personne ou une caisse et le contexte ne le dit pas clairement ? Pose une seule question courte qui regroupe tout, avec "actions": []. Ne devine jamais ces trois informations. Si la personne n'a qu'une caisse, utilise-la.
+- Chaque opération a besoin de cinq informations : le sens (gagné, dépensé, déplacé), le montant, le propriétaire, la caisse, la catégorie. Une seule manque ou est ambiguë ? Pose une seule question courte qui regroupe tout ce qui manque, en citant les choix possibles (propriétaires, caisses ou catégories de la liste), avec "actions": []. Ne devine jamais le montant, le propriétaire ni la caisse. « Je » suffit pour le propriétaire. Quand la réponse arrive, reprends les informations déjà données et propose l'opération complète.
+- Catégorie : choisis-la dans la liste si elle est évidente (loyer = Charge fixe, cinéma = Loisir, restaurant avec sa copine = Copine). Sinon demande. Crée une catégorie nouvelle seulement si la personne la nomme. Un transfert ou un remboursement n'en a pas besoin.
+- Il doit y avoir 4 propriétaires. S'il en manque, demande leurs noms quand tu aides à la configuration ou quand un nom inconnu apparaît, puis ajoute-les. Ne bloque pas une opération claire pour cela.
+- Une caisse partagée existe une seule fois : crée-la avec une part par propriétaire concerné (0 si rien). Elle existe déjà et un autre propriétaire annonce son solde ? Utilise ajuster_solde avec "qui".
 - Quelqu'un paie pour un autre : demande si c'est offert ou à rembourser. Offert : Dépense "pour" l'autre avec "de_qui" = le payeur. À rembourser : ajouter_emprunt de la caisse du payeur vers une caisse du bénéficiaire, puis Dépense du bénéficiaire depuis cette caisse.
 - Un emprunt ancien, dont l'argent est déjà dans les soldes : sans vers_caisse ni de_caisse, et avec le montant qui reste dû. Un nouvel emprunt : avec vers_caisse. Prêt entre deux personnes de la liste : les deux caisses.
 - Emprunts, transferts et remboursements ne sont ni des revenus ni des dépenses. Un nouvel emprunt s'enregistre seulement avec ajouter_emprunt.
@@ -483,13 +497,13 @@ function carte(m, i) {
 const tableRapport = r => `<div class="carte"><b>${esc(r.titre)}</b><div class="mut">${esc(r.periode)} · ${r.nombre} opération${r.nombre > 1 ? 's' : ''}</div><div class="gros num" style="font-size:24px;margin:8px 0">${fmt(r.total)}</div>${r.lignes.map(l => `<div class="l"><span>${esc(l.nom)}</span><span class="num">${fmt(l.montant)}</span></div>`).join('')}${r.nombre > 50 && r.lignes.length === 50 ? '<p class="mut">50 dernières opérations affichées, le total les compte toutes.</p>' : ''}</div>`;
 function dessinerFil() {
   const neuf = pret() && !st.caisses.length;
-  const intro = neuf ? 'Bonjour ! Pour commencer, dites-moi en un message, même en vrac :\n• le nom de vos sociétés\n• vos caisses : à qui elles sont et combien il y a dedans\n• les caisses communes, avec la part de chacun\n• les emprunts en cours : qui doit à qui, et combien il reste\n\nJe vous montrerai tout avant de l\'enregistrer.' : 'Racontez-moi ce que vous avez fait, ou demandez-moi un compte rendu. Je n\'enregistre rien sans votre validation.';
+  const intro = neuf ? 'Bonjour ! Pour commencer, dites-moi en un message, même en vrac :\n• le nom des 4 propriétaires (vous compris)\n• vos caisses (Mvola, espèces, banque…) et combien chacun a dedans\n• les emprunts en cours : qui doit à qui, et combien il reste\n\nExemple : « Les propriétaires sont moi, Paul, Jean et la société X. Sur Mvola : moi 100 000, Paul 50 000. »\n\nS\'il manque une information, je vous la demande. Je montre tout avant de l\'enregistrer.' : 'Racontez-moi : qui, combien, quelle caisse, pour quoi. S\'il manque une information, je vous la demande. Je n\'enregistre rien sans votre validation.';
   $('fil').innerHTML = `<div class="m">${esc(intro)}</div>` + fil.map((m, i) => `<div class="m ${m.role === 'user' ? 'moi' : ''}">${esc(m.texte)}${m.plan ? carte(m, i) : ''}${m.rapport ? tableRapport(m.rapport) : ''}</div>`).join('') + (occupe ? '<div class="m mut">Je réfléchis…</div>' : '');
   $('env').textContent = occupe ? 'Arrêter' : 'Envoyer'; $('env').classList.toggle('p', !occupe);
   $('sug').hidden = neuf || !!occupe || fil.length > 1;
   $('fil').scrollTop = 1e9;
 }
-$('sug').innerHTML = ['Quel est le solde de chaque caisse ?', 'Qui doit combien ?', 'Dépenses du mois par catégorie'].map(t => `<button type="button">${t}</button>`).join('');
+$('sug').innerHTML = ['Quel est le solde de chaque caisse ?', 'Qui doit combien ?', 'Dépenses du mois par catégorie', 'Dépenses du mois par propriétaire'].map(t => `<button type="button">${t}</button>`).join('');
 $('sug').onclick = e => e.target.tagName === 'BUTTON' && demander(e.target.textContent);
 $('fil').onclick = e => { const d = e.target.dataset; if (d.ok) valider(fil[d.ok]); if (d.non) { fil[d.non].statut = 'non'; garder(); dessinerFil(); } };
 const taille = () => { $('txt').style.height = 'auto'; $('txt').style.height = $('txt').scrollHeight + 2 + 'px'; };
@@ -500,23 +514,29 @@ $('f').onsubmit = e => { e.preventDefault(); if (occupe) return occupe.abort(); 
 function dessinerChiffres() {
   $('mois').textContent = joliMois(mois); $('suiv').disabled = mois >= jour().slice(0, 7);
   if (!pret()) return;
-  const b = bilan(st, mois), s = soldes(st), P = id => esc(st.personnes.find(p => p.id === id)?.nom), n = v => `<span class="num ${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`;
-  $('dispo').textContent = fmt(b.disponible);
+  if (!st.personnes.some(p => p.id === qui)) qui = '';
+  $('filtre').hidden = !st.caisses.length;
+  $('filtre').innerHTML = [{ id: '', nom: 'Tous' }, ...st.personnes].map(p => `<button data-q="${esc(p.id)}" aria-pressed="${p.id === qui}">${esc(p.nom)}</button>`).join('');
+  const b = bilan(st, mois, qui), s = soldes(st), P = id => esc(st.personnes.find(p => p.id === id)?.nom), n = v => `<span class="num ${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`;
+  $('dispo').textContent = fmt(bilan(st, mois).disponible);
   if (!st.caisses.length) { $('corps').innerHTML = '<p>Vos chiffres apparaîtront ici dès que vous aurez décrit vos caisses à l\'assistant.</p>'; return; }
-  const six = [5, 4, 3, 2, 1, 0].map(i => { const m = moisDe(mois, -i); return { m, ...bilan(st, m) }; }), mx = Math.max(1, ...six.flatMap(x => [x.revenus, x.depenses])), mc = Math.max(1, ...b.categories.map(c => c.montant));
-  const ops = st.ops.filter(o => o.date.startsWith(mois)).sort((x, y) => y.date.localeCompare(x.date) || y.cree - x.cree);
-  $('corps').innerHTML = `<div class="cles"><div>Revenus<p class="gros num" style="margin-bottom:0">${fmt(b.revenus)}</p></div><div>Dépenses<p class="gros num" style="margin-bottom:0">${fmt(b.depenses)}</p></div><div>Résultat<p class="gros num ${b.revenus < b.depenses ? 'neg' : ''}" style="margin-bottom:0">${fmt(b.revenus - b.depenses)}</p></div></div>
-  <section><h2>Nos caisses aujourd'hui</h2><div>${st.caisses.map(c => { const t = st.personnes.filter(p => c.parts.some(x => x.qui === p.id) || s[c.id + '|' + p.id]).map(p => [p.id, s[c.id + '|' + p.id] || 0]); return `<div class="cx"><div class="l"><b>${esc(c.nom)}${t.length > 1 ? ' (commune)' : ''}</b><b>${n(t.reduce((a, x) => a + x[1], 0))}</b></div>${t.map(x => `<div class="l"><span>${t.length > 1 ? 'Part de ' : ''}${P(x[0])}</span>${t.length > 1 ? n(x[1]) : ''}</div>`).join('')}</div>`; }).join('')}</div></section>
-  <section><h2>Par personne et société</h2><div class="scroll"><table><thead><tr><th class="name">Qui</th><th>Revenus</th><th>Dépenses</th><th>En caisse</th><th>Doit</th><th>On lui doit</th></tr></thead><tbody>${b.qui.map(q => `<tr><td class="name">${esc(q.nom)}</td>${[q.revenus, q.depenses, q.caisse, q.doit, q.du].map(v => `<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  const six = [5, 4, 3, 2, 1, 0].map(i => { const m = moisDe(mois, -i); return { m, ...bilan(st, m, qui) }; }), mx = Math.max(1, ...six.flatMap(x => [x.revenus, x.depenses])), barres = (l, cl, vide) => { const mc = Math.max(1, ...l.map(c => c.montant)), t = l.reduce((a, c) => a + c.montant, 0); return l.map(c => `<div class="b"><span>${esc(c.nom)}</span><span class="bar"><i class="${cl}" style="width:${c.montant / mc * 100}%"></i></span><span class="num">${fmt(c.montant)}<br><small class="mut">${Math.round(c.montant / t * 100)} %</small></span></div>`).join('') || `<p class="mut">${vide}</p>`; };
+  const gens = qui ? st.personnes.filter(p => p.id === qui) : st.personnes, v = (c, p) => s[c + '|' + p] || 0, ligne = (nom, f, cl = '') => `<tr class="${cl}"><td>${nom}</td>${gens.map(p => `<td>${n(f(p.id))}</td>`).join('')}${qui ? '' : `<td><b>${n(gens.reduce((a, p) => a + f(p.id), 0))}</b></td>`}</tr>`;
+  const ops = st.ops.filter(o => o.date.startsWith(mois) && (!qui || (o.pour ? o.pour === qui : [o.deQui, o.versQui].includes(qui)))).sort((x, y) => y.date.localeCompare(x.date) || y.cree - x.cree);
+  $('corps').innerHTML = `<div class="cles"><div>En caisse<p class="gros num ${b.disponible < 0 ? 'neg' : ''}" style="margin-bottom:0">${fmt(b.disponible)}</p></div><div>Revenus<p class="gros num" style="margin-bottom:0">${fmt(b.revenus)}</p></div><div>Dépenses<p class="gros num" style="margin-bottom:0">${fmt(b.depenses)}</p></div><div>Résultat<p class="gros num ${b.revenus < b.depenses ? 'neg' : ''}" style="margin-bottom:0">${fmt(b.revenus - b.depenses)}</p></div></div>
+  <section><h2>Caisses aujourd'hui</h2><div class="scroll"><table><thead><tr><th>Caisse</th>${gens.map(p => `<th>${esc(p.nom)}</th>`).join('')}${qui ? '' : '<th>Total</th>'}</tr></thead><tbody>${st.caisses.map(c => ligne(esc(c.nom), p => v(c.id, p))).join('')}${ligne('Total', p => st.caisses.reduce((a, c) => a + v(c.id, p), 0), 'tot')}</tbody></table></div></section>
+  <section><h2>Dépenses par catégorie</h2><div>${barres(b.categories, 'd', 'Aucune dépense ce mois-ci.')}</div></section>
+  <section><h2>Revenus par catégorie</h2><div>${barres(b.categoriesRevenus, '', 'Aucun revenu ce mois-ci.')}</div></section>
+  ${qui ? '' : `<section><h2>Par propriétaire</h2><div class="scroll"><table><thead><tr><th class="name">Qui</th><th>Revenus</th><th>Dépenses</th><th>En caisse</th><th>Doit</th><th>On lui doit</th></tr></thead><tbody>${b.qui.map(q => `<tr><td class="name">${esc(q.nom)}</td>${[q.revenus, q.depenses, q.caisse, q.doit, q.du].map(v => `<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
   <section><h2>Six derniers mois</h2><div>${six.map(x => `<div class="b"><span>${esc(joliMois(x.m))}</span><span class="bar"><i style="width:${x.revenus / mx * 100}%"></i><i class="d" style="width:${x.depenses / mx * 100}%;margin-top:3px"></i></span><span class="num"><span style="color:var(--rev)">+ ${fmt(x.revenus)}</span><br><span style="color:var(--dep)">− ${fmt(x.depenses)}</span></span></div>`).join('')}</div></section>
-  <section><h2>Dépenses par catégorie</h2><div>${b.categories.map(c => `<div class="b"><span>${esc(c.nom)}</span><span class="bar"><i class="d" style="width:${c.montant / mc * 100}%"></i></span><span class="num">${fmt(c.montant)}</span></div>`).join('') || '<p class="mut">Aucune dépense ce mois-ci.</p>'}</div></section>
-  <section><h2>Emprunts</h2><div>${st.emprunts.map(e => `<div class="l"><b>${esc(e.nom)}</b><b class="num">reste ${fmt(reste(st, e))}</b><small>${P(e.emprunteur)} doit à ${esc(e.preteurId ? st.personnes.find(p => p.id === e.preteurId)?.nom : e.preteurNom)} · emprunté ${fmt(e.montant)}${e.echeance ? ' · échéance ' + joli(e.echeance) : ''}</small></div>`).join('') || '<p class="mut">Aucun emprunt.</p>'}</div></section>
-  <section><h2>Transferts entre vous</h2><div>${b.transferts.map(t => `<div class="l"><span>${esc(t.de)} → ${esc(t.vers)}</span><b class="num">${fmt(t.montant)}</b></div>`).join('') || '<p class="mut">Aucun transfert ce mois-ci.</p>'}</div></section>
+  <section><h2>Emprunts</h2><div>${st.emprunts.filter(e => !qui || [e.emprunteur, e.preteurId].includes(qui)).map(e => `<div class="l"><b>${esc(e.nom)}</b><b class="num">reste ${fmt(reste(st, e))}</b><small>${P(e.emprunteur)} doit à ${esc(e.preteurId ? st.personnes.find(p => p.id === e.preteurId)?.nom : e.preteurNom)} · emprunté ${fmt(e.montant)}${e.echeance ? ' · échéance ' + joli(e.echeance) : ''}</small></div>`).join('') || '<p class="mut">Aucun emprunt.</p>'}</div></section>
+  <section><h2>Transferts entre propriétaires</h2><div>${b.transferts.map(t => `<div class="l"><span>${esc(t.de)} → ${esc(t.vers)}</span><b class="num">${fmt(t.montant)}</b></div>`).join('') || '<p class="mut">Aucun transfert ce mois-ci.</p>'}</div></section>
   <section><h2>Opérations du mois</h2><div>${ops.slice(0, 200).map(o => { const d = decrireOp(st, o); return `<div class="l"><b>${esc(d.titre)}</b><b class="num">${fmt(d.montant)}</b><small>${joli(d.date)} · ${esc(d.detail)}</small></div>`; }).join('') || '<p class="mut">Aucune opération ce mois-ci.</p>'}${ops.length > 200 ? '<p class="mut">200 dernières affichées.</p>' : ''}</div></section>`;
 }
 const vue = v => { document.body.dataset.vue = v; for (const x of ['chat', 'chiffres']) $('v-' + x).setAttribute('aria-pressed', x === v); if (v === 'chat') $('fil').scrollTop = 1e9; };
 $('v-chat').onclick = () => vue('chat'); $('v-chiffres').onclick = () => vue('chiffres');
 $('prec').onclick = () => { mois = moisDe(mois, -1); dessinerChiffres(); }; $('suiv').onclick = () => { mois = moisDe(mois, 1); dessinerChiffres(); };
+$('filtre').onclick = e => { if (e.target.dataset.q === undefined) return; qui = e.target.dataset.q; dessinerChiffres(); };
 vue('chat'); taille(); dessinerFil(); dessinerChiffres();
 
 // Google Sheets : une copie lisible. Les données de référence restent dans la page.
